@@ -18,6 +18,8 @@ Planted cases (Esri A–F; ER group "Synthetic Reforestation Grid"):
 - G: gone from ArcGIS, also in another group   → remove_from_group (shared_group: only here → delete)
 - H: drawn by hand in ER (no GlobalID)         → skipped_manual
 - I: synced from another Esri layer            → skipped_other_source
+Cases: base, shared_group, empty_source (ArcGIS returns nothing), new_group (the ER group
+doesn't exist yet), dry_run (base data, apply ran as a dry run).
 
 Run from the repo's tasks env:
     pixi run -e tasks python dev/fixtures/build_fixtures.py
@@ -175,13 +177,14 @@ def main() -> None:
         "shared_group": (source, _groups(g_in_other_group=False), set()),
         "empty_source": (empty_source, _groups(g_in_other_group=True), set()),
         "new_group": (source, _groups(False, include_existing=False), set()),
+        "dry_run": (source, _groups(g_in_other_group=True), set()),
     }
     for case, (src, groups, failing) in scenarios.items():
         existing = get_er_feature_group_features(client=FakeER(groups), feature_group_name=GROUP)  # type: ignore[arg-type]
         plan = plan_feature_sync(src, existing, name_field="GridID")
         applied = apply_feature_sync(
             client=FakeER(groups, failing), plan=plan, feature_group_name=GROUP,  # type: ignore[arg-type]
-            feature_type_name="Reforestation Grid", max_workers=1,
+            feature_type_name="Reforestation Grid", max_workers=1, dry_run=case == "dry_run",
         )
         print(case, dict(plan.action.value_counts()), dict(applied.status.value_counts()))
         if case == "base":
@@ -191,7 +194,8 @@ def main() -> None:
             continue
         if src is not source:
             _write(src, CASES / f"fetch-arcgis-features.{case}.parquet")
-        _write(existing, CASES / f"get-er-feature-group-features.{case}.parquet")
+        if case != "dry_run":
+            _write(existing, CASES / f"get-er-feature-group-features.{case}.parquet")
         _write(applied, CASES / f"apply-feature-sync.{case}.parquet")
 
 

@@ -23,6 +23,7 @@ from esri_er_sync_tasks.tasks._columns import (
     ACTION_ORDER,
     ATTRIBUTES_JSON,
     CREATE,
+    DRY_RUN,
     DELETE,
     ER_ID,
     ERROR,
@@ -229,33 +230,6 @@ def plan_feature_sync(
     return cast(AnyGeoDataFrame, plan.reset_index(drop=True))
 
 
-RESULT_COLUMNS = [NAME, ACTION, STATUS, REASON, ERROR, ESRI_GLOBALID, ER_ID, ESRI_SOURCE]
-
-
-@register()
-def merge_feature_sync_results(
-    plan: Annotated[AnyGeoDataFrame, Field(description="Output of plan_feature_sync.", exclude=True)],
-    applied: Annotated[AnyDataFrame, Field(description="Output of apply_feature_sync.", exclude=True)],
-) -> AnyGeoDataFrame:
-    """Join the plan with what apply_feature_sync did, one row per planned feature.
-
-    Rows the apply step has no record of get ``status = not_applied``. ``er_id`` is the new
-    feature's id for created rows.
-    """
-    import geopandas as gpd
-
-    outcome = applied.drop_duplicates(SYNC_KEY).set_index(SYNC_KEY)
-    merged = plan.copy()
-    merged[STATUS] = merged[SYNC_KEY].map(outcome[STATUS]).fillna(NOT_APPLIED)
-    merged[ERROR] = merged[SYNC_KEY].map(outcome[ERROR]).where(lambda s: s.notna(), None)
-    new_ids = merged[SYNC_KEY].map(outcome[ER_ID])
-    merged[ER_ID] = merged[ER_ID].where(merged[ER_ID].notna(), new_ids)
-    return cast(
-        AnyGeoDataFrame,
-        gpd.GeoDataFrame(merged[RESULT_COLUMNS + ["geometry"]], geometry="geometry", crs=plan.crs or "EPSG:4326"),
-    )
-
-
 _ACTION_LABELS = {
     CREATE: "Created",
     UPDATE: "Updated",
@@ -268,13 +242,44 @@ _ACTION_LABELS = {
 }
 
 
+ACTION_LABEL = "action_label"
+RESULT_COLUMNS = [NAME, ACTION_LABEL, ACTION, STATUS, REASON, ERROR, ESRI_GLOBALID, ER_ID, ESRI_SOURCE]
+
+
+@register()
+def merge_feature_sync_results(
+    plan: Annotated[AnyGeoDataFrame, Field(description="Output of plan_feature_sync.", exclude=True)],
+    applied: Annotated[AnyDataFrame, Field(description="Output of apply_feature_sync.", exclude=True)],
+) -> AnyGeoDataFrame:
+    """Join the plan with what apply_feature_sync did, one row per planned feature.
+
+    Adds ``action_label`` (e.g. "Created", "Skipped — from another layer") for legends and
+    tables. Rows the apply step has no record of get ``status = not_applied``. ``er_id`` is
+    the new feature's id for created rows.
+    """
+    import geopandas as gpd
+
+    outcome = applied.drop_duplicates(SYNC_KEY).set_index(SYNC_KEY)
+    merged = plan.copy()
+    merged[ACTION_LABEL] = merged[ACTION].map(_ACTION_LABELS)
+    merged[STATUS] = merged[SYNC_KEY].map(outcome[STATUS]).fillna(NOT_APPLIED)
+    merged[ERROR] = merged[SYNC_KEY].map(outcome[ERROR]).where(lambda s: s.notna(), None)
+    new_ids = merged[SYNC_KEY].map(outcome[ER_ID])
+    merged[ER_ID] = merged[ER_ID].where(merged[ER_ID].notna(), new_ids)
+    return cast(
+        AnyGeoDataFrame,
+        gpd.GeoDataFrame(merged[RESULT_COLUMNS + ["geometry"]], geometry="geometry", crs=plan.crs or "EPSG:4326"),
+    )
+
+
 @register()
 def summarize_feature_sync(
     results: Annotated[AnyGeoDataFrame, Field(description="Output of merge_feature_sync_results.", exclude=True)],
     feature_group_name: Annotated[str, Field(description="The ER feature group synced into.", exclude=True)],
-    dry_run: Annotated[bool, Field(description="Whether this was a dry run.", exclude=True)] = False,
 ) -> str:
-    """Markdown summary for the text widget: counts per action, failures, dry-run banner."""
+    """Markdown summary for the text widget: counts per action, failures, and a banner when
+    apply_feature_sync ran as a dry run (any ``status == dry_run``)."""
+    dry_run = bool((results[STATUS] == DRY_RUN).any())
     lines = [f"**Feature group:** {feature_group_name}", ""]
     if dry_run:
         lines += ["**Dry run — nothing was written to EarthRanger.** The counts show what a real run would do.", ""]

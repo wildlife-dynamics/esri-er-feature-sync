@@ -36,8 +36,9 @@ def test_merge_fills_new_ids_and_statuses() -> None:
     assert by_action.loc["update", "status"] == "failed"
     assert by_action.loc["update", "error"] == "500 Server Error"
     assert by_action.loc["unchanged", "status"] == "skipped"
+    assert by_action.loc["create", "action_label"] == "Created"
     assert merged.crs.to_epsg() == 4326
-    assert list(merged.columns) == ["name", "action", "status", "reason", "error", "esri_globalid", "er_id", "esri_source", "geometry"]
+    assert list(merged.columns) == ["name", "action_label", "action", "status", "reason", "error", "esri_globalid", "er_id", "esri_source", "geometry"]
 
 
 def test_merge_marks_rows_without_a_result() -> None:
@@ -69,4 +70,4 @@ def test_summary_dry_run_banner() -> None:
     plan = _plan()
     merged = merge_feature_sync_results(plan, _applied(plan, {"create": ("dry_run", None, None), "update": ("dry_run", None, None)}))
 
-    assert "Dry run — nothing was written" in summarize_feature_sync(merged, feature_group_name="G", dry_run=True)
+    assert "Dry run — nothing was written" in summarize_feature_sync(merged, feature_group_name="G")
