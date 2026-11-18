@@ -6,7 +6,7 @@ Writes the packaged fixtures the mock runner returns in place of each io task:
 - src/esri_er_sync_tasks/tasks/apply-feature-sync.example-return.parquet
 and per-case overrides in dev/fixtures/ (<task-dashed>.<case>.parquet) for test-cases.yaml.
 
-Everything is generated: field names follow the Rubeho reforestation layer (GridID,
+Everything is generated: field names follow a real reforestation layer (GridID,
 PlantingStatus, NTreesNeeded, …) but every value, id and coordinate is invented, in a made-up
 box. Each fixture is the task's own output — the real tasks run against a fake ArcGIS layer
 and a fake EarthRanger — so the shapes match what a live run returns.

@@ -1,5 +1,5 @@
 # Test cases for esri_er_feature_sync. All mock: the three io tasks return synthetic fixtures
-# built by dev/fixtures/build_fixtures.py (Rubeho field names, invented values). Under mock-io
+# built by dev/fixtures/build_fixtures.py (reforestation-layer field names, invented values). Under mock-io
 # the io tasks ignore their params, so each case swaps fixtures with mock_io_overrides; the
 # planning safeguards run for real in plan_feature_sync.
 #
