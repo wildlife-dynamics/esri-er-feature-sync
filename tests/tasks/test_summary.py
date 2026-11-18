@@ -53,9 +53,9 @@ def test_summary_counts_and_failures() -> None:
     plan = _plan()
     merged = merge_feature_sync_results(plan, _applied(plan, {"create": ("ok", "new-1", None), "update": ("failed", None, "500 Server Error")}))
 
-    text = summarize_feature_sync(merged, feature_group_name="Rubeho Grid")
+    text = summarize_feature_sync(merged, feature_group_name="Planting Grid")
 
-    assert "**Feature group:** Rubeho Grid" in text
+    assert "**Feature group:** Planting Grid" in text
     assert "| Created | 1 |" in text
     assert "| Updated | 1 |" in text
     assert "| Unchanged | 1 |" in text

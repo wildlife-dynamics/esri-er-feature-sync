@@ -79,12 +79,12 @@ def _synced(letter: str, i: int, er_id: str) -> dict[str, Any]:
 def test_get_reads_group_and_counts_other_memberships() -> None:
     er = FakeER(
         {
-            "g1": {"name": "Rubeho Grid", "members": [_synced("A", 0, "er-a"), _synced("G", 6, "er-g"), _member("er-h", "Hand", {}, 7)]},
+            "g1": {"name": "Planting Grid", "members": [_synced("A", 0, "er-a"), _synced("G", 6, "er-g"), _member("er-h", "Hand", {}, 7)]},
             "g2": {"name": "Other", "members": [_synced("G", 6, "er-g")]},
         }
     )
 
-    existing = get_er_feature_group_features(client=er, feature_group_name="Rubeho Grid")
+    existing = get_er_feature_group_features(client=er, feature_group_name="Planting Grid")
 
     assert list(existing.er_id) == ["er-a", "er-g", "er-h"]
     assert list(existing.other_group_count) == [0, 1, 0]
@@ -122,14 +122,14 @@ def _plan():
 
 
 def _group_er() -> FakeER:
-    return FakeER({"g1": {"name": "Rubeho Grid", "members": [
+    return FakeER({"g1": {"name": "Planting Grid", "members": [
         _synced("A", 0, "er-a"), _synced("G", 6, "er-g"), _member("er-h", "Hand", {}, 7), _synced("J", 9, "er-j")]}})
 
 
 def test_dry_run_sends_nothing() -> None:
     er = _group_er()
 
-    out = apply_feature_sync(client=er, plan=_plan(), feature_group_name="Rubeho Grid", feature_type_name="Synthetic Grid", dry_run=True)
+    out = apply_feature_sync(client=er, plan=_plan(), feature_group_name="Planting Grid", feature_type_name="Synthetic Grid", dry_run=True)
 
     assert er.writes == [] and er.reads == []
     assert dict(zip(out.action, out.status)) == {
@@ -140,7 +140,7 @@ def test_dry_run_sends_nothing() -> None:
 def test_apply_writes_verified_payloads_and_membership() -> None:
     er = _group_er()
 
-    out = apply_feature_sync(client=er, plan=_plan(), feature_group_name="Rubeho Grid", feature_type_name="Synthetic Grid", max_workers=1)
+    out = apply_feature_sync(client=er, plan=_plan(), feature_group_name="Planting Grid", feature_type_name="Synthetic Grid", max_workers=1)
 
     assert set(out.status) == {"ok", "skipped"}
     post = next(w for w in er.writes if w[0] == "POST")
@@ -185,7 +185,7 @@ def test_failed_membership_write_marks_creates_failed() -> None:
     er = _group_er()
     er.fail_group_patch = True
 
-    out = apply_feature_sync(client=er, plan=_plan(), feature_group_name="Rubeho Grid", feature_type_name="Synthetic Grid", max_workers=1)
+    out = apply_feature_sync(client=er, plan=_plan(), feature_group_name="Planting Grid", feature_type_name="Synthetic Grid", max_workers=1)
 
     status = dict(zip(out.action, out.status))
     assert status["create"] == "failed" and status["remove_from_group"] == "failed"
@@ -197,6 +197,6 @@ def test_nothing_to_write_sends_nothing() -> None:
     er = _group_er()
     plan = plan_feature_sync(source_frame([]), existing_frame([{"er_id": "er-a", "letter": "A", "i": 0}]), name_field="GridID")
 
-    apply_feature_sync(client=er, plan=plan, feature_group_name="Rubeho Grid", feature_type_name="Synthetic Grid")
+    apply_feature_sync(client=er, plan=plan, feature_group_name="Planting Grid", feature_type_name="Synthetic Grid")
 
     assert er.writes == [] and er.reads == []
