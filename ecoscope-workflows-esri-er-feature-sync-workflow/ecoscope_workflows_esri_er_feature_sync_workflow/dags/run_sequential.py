@@ -34,13 +34,13 @@ from ecoscope_workflows_ext_custom.tasks.io import (
     count_other_group_memberships as count_other_group_memberships,
 )
 from ecoscope_workflows_ext_custom.tasks.results import (
-    compute_fitted_view_state as compute_fitted_view_state,
-)
-from ecoscope_workflows_ext_custom.tasks.results import (
     create_feature_sync_tile as create_feature_sync_tile,
 )
 from ecoscope_workflows_ext_custom.tasks.results import (
     feature_sync_workflow_details as feature_sync_workflow_details,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
+    fit_map_to_data as fit_map_to_data,
 )
 from ecoscope_workflows_ext_custom.tasks.results import (
     prepare_feature_sync_display as prepare_feature_sync_display,
@@ -421,27 +421,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    view = (
-        task(compute_fitted_view_state)
-        .validate()
-        .set_task_instance_id("view")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            geo_layers=results_layer,
-            max_zoom=20,
-            fit="width_and_height",
-            **(params.get("view") or {}),
-        )
-        .call()
-    )
-
     results_map = (
         task(draw_map)
         .validate()
@@ -460,10 +439,30 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             static=False,
             output_type="html",
             title=None,
-            view_state=view,
+            view_state=None,
             legend_style={"placement": "bottom-right"},
             max_zoom=20,
             **(params.get("results_map") or {}),
+        )
+        .call()
+    )
+
+    fitted_map = (
+        task(fit_map_to_data)
+        .validate()
+        .set_task_instance_id("fitted_map")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            map_html=results_map,
+            geo_layers=results_layer,
+            **(params.get("fitted_map") or {}),
         )
         .call()
     )
@@ -481,7 +480,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            text=results_map,
+            text=fitted_map,
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             **(params.get("results_map_html") or {}),
         )

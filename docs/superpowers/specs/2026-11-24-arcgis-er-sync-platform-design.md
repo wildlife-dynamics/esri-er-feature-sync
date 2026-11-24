@@ -269,7 +269,7 @@ The user reviewed the built workflow and changed the design. The binding decisio
 
 - **Form is the original again:** Workflow Details, Data Source, ArcGIS Source, Feature Group, Sync Options, with the original titles and descriptions. Feature type and Name field are both required and sit in Feature Group; the password has no help text; Dry run stays on by default (the only behaviour change from the original).
 - **Dashboard title** is the user's Workflow Name, with `[Dry run] ` and `⚠ ` in front when they apply. Tiles are always Added, Updated, Removed, Problems, also on dry runs. Cards are Synced Features and Changes. Action values and Status words (Saved, Failed, Dry run, Skipped, Not applied) are the same on dry runs.
-- **Map zoom** fits width and height (`compute_fitted_view_state(fit="width_and_height")`, opt-in; the default is unchanged for other workflows).
+- **Map zoom** fits the data into the map's real size when it opens and on resize (`fit_map_to_data` in ext-custom, run on `draw_map`'s HTML), so it suits any card size.
 - Deletes stay always on, in the spec rather than the form.
 
 Later revisions (same day, user; details in the brief):

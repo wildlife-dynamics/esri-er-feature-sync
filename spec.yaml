@@ -199,17 +199,6 @@ workflow:
       tooltip_columns: ["Feature", "Action", "Status", "Reason", "Error"]
 
   - name: ""
-    id: view
-    task: ecoscope_workflows_ext_custom.tasks.results.compute_fitted_view_state
-    skipif:
-      conditions:
-        - any_dependency_skipped
-    partial:
-      geo_layers: ${{ workflow.results_layer.return }}
-      max_zoom: 20
-      fit: width_and_height
-
-  - name: ""
     id: results_map
     task: draw_map
     skipif:
@@ -221,10 +210,20 @@ workflow:
       static: false
       output_type: html
       title: null
-      view_state: ${{ workflow.view.return }}
+      view_state: null  # fit_map_to_data sets the view when the map opens
       legend_style:
         placement: bottom-right
       max_zoom: 20
+
+  - name: ""
+    id: fitted_map
+    task: ecoscope_workflows_ext_custom.tasks.results.fit_map_to_data
+    skipif:
+      conditions:
+        - any_dependency_skipped
+    partial:
+      map_html: ${{ workflow.results_map.return }}
+      geo_layers: ${{ workflow.results_layer.return }}
 
   - name: ""
     id: results_map_html
@@ -233,7 +232,7 @@ workflow:
       conditions:
         - any_dependency_skipped
     partial:
-      text: ${{ workflow.results_map.return }}
+      text: ${{ workflow.fitted_map.return }}
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
 
   - name: ""
