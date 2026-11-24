@@ -1,72 +1,52 @@
 {
   "properties": {
-    "workflow_details": {
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "title": "Workflow Name",
-          "type": "string"
-        },
-        "description": {
-          "default": "",
-          "title": "Workflow Description",
-          "type": "string"
-        }
-      },
-      "required": [
-        "name"
-      ],
-      "type": "object",
-      "description": "Add information that will help to differentiate this workflow from another.",
-      "title": "Workflow Details"
-    },
     "er_client_name": {
       "additionalProperties": false,
       "properties": {
         "data_source": {
           "$ref": "#/$defs/EarthRangerConnection",
-          "title": "",
-          "description": "Select one of your configured data sources."
+          "description": "Select one of your configured data sources.",
+          "title": ""
         }
       },
       "required": [
         "data_source"
       ],
       "type": "object",
-      "title": "Data Source"
+      "title": ""
     },
     "fetch": {
       "additionalProperties": false,
       "properties": {
         "layer_url": {
+          "description": "The layer's REST URL, ending in /FeatureServer/<layer number>.",
           "title": "Feature layer URL",
-          "type": "string",
-          "description": "The layer's REST URL, ending in /FeatureServer/<layer number>."
+          "type": "string"
         },
         "username": {
           "title": "ArcGIS username",
           "type": "string"
         },
         "password": {
+          "description": "Stored with this setup on the platform. A Viewer account is enough.",
           "format": "password",
           "title": "ArcGIS password",
           "type": "string",
-          "writeOnly": true,
-          "description": "Saved with this run's settings on this computer. A Viewer account is enough."
+          "writeOnly": true
         },
         "portal_url": {
           "default": "https://www.arcgis.com",
-          "title": "Portal URL",
-          "type": "string",
           "description": "ArcGIS Online, or your ArcGIS Enterprise portal.",
-          "ecoscope:advanced": true
+          "ecoscope:advanced": true,
+          "title": "Portal URL",
+          "type": "string"
         },
         "where": {
           "default": "1=1",
-          "title": "Filter (SQL where)",
-          "type": "string",
           "description": "Leave as 1=1 to sync every feature. Any other filter switches deletes off.",
-          "ecoscope:advanced": true
+          "ecoscope:advanced": true,
+          "title": "Filter (SQL where)",
+          "type": "string"
         }
       },
       "required": [
@@ -91,52 +71,43 @@
       "type": "object",
       "title": ""
     },
-    "feature_type_name": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "title": "",
-          "type": "string"
-        }
-      },
-      "required": [
-        "var"
-      ],
-      "type": "object",
-      "title": ""
-    },
     "plan": {
       "additionalProperties": false,
       "properties": {
         "name_field": {
+          "default": "",
+          "description": "The ArcGIS field to use as each EarthRanger feature's name. Leave blank to use the layer's display field.",
           "title": "Name field",
-          "type": "string",
-          "description": "The Esri field to use as each EarthRanger feature's name."
+          "type": "string"
         }
       },
-      "required": [
-        "name_field"
-      ],
+      "required": [],
       "type": "object",
       "title": ""
     },
     "apply": {
       "additionalProperties": false,
       "properties": {
+        "feature_type_name": {
+          "default": "",
+          "description": "Given to new features. Created if it doesn't exist. Leave blank to use the group's name.",
+          "title": "Feature type",
+          "type": "string"
+        },
         "dry_run": {
-          "default": false,
+          "default": true,
+          "description": "Show what would change and write nothing. Turn off once the preview looks right.",
           "title": "Dry run",
-          "type": "boolean",
-          "description": "Report what would change without writing anything to EarthRanger."
+          "type": "boolean"
         },
         "max_workers": {
           "default": 4,
+          "description": "How many EarthRanger requests to run at once.",
+          "ecoscope:advanced": true,
           "maximum": 16,
           "minimum": 1,
           "title": "Parallel requests",
-          "type": "integer",
-          "description": "How many EarthRanger requests to run at once.",
-          "ecoscope:advanced": true
+          "type": "integer"
         }
       },
       "required": [],
@@ -160,12 +131,6 @@
     }
   },
   "uiSchema": {
-    "workflow_details": {
-      "ui:order": [
-        "name",
-        "description"
-      ]
-    },
     "fetch": {
       "ui:order": [
         "layer_url",
@@ -177,16 +142,15 @@
     },
     "apply": {
       "ui:order": [
+        "feature_type_name",
         "dry_run",
         "max_workers"
       ]
     },
     "ui:order": [
-      "workflow_details",
       "er_client_name",
       "fetch",
       "feature_group_name",
-      "feature_type_name",
       "plan",
       "apply"
     ]

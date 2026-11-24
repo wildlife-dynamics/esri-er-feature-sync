@@ -3,7 +3,10 @@ import os
 from typing import Any
 
 from ecoscope.platform.tasks.config import set_string_var as set_string_var
-from ecoscope.platform.tasks.config import set_workflow_details as set_workflow_details
+from ecoscope.platform.tasks.io import fetch_arcgis_features as fetch_arcgis_features
+from ecoscope.platform.tasks.io import (
+    get_er_feature_group_features as get_er_feature_group_features,
+)
 from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
 from ecoscope.platform.tasks.results import create_geojson_layer as create_geojson_layer
@@ -13,31 +16,40 @@ from ecoscope.platform.tasks.results import (
 from ecoscope.platform.tasks.results import (
     create_table_widget_single_view as create_table_widget_single_view,
 )
-from ecoscope.platform.tasks.results import (
-    create_text_widget_single_view as create_text_widget_single_view,
-)
 from ecoscope.platform.tasks.results import draw_map as draw_map
 from ecoscope.platform.tasks.results import draw_table as draw_table
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
 from ecoscope.platform.tasks.results import merge_widget_views as merge_widget_views
 from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
-from ecoscope.platform.tasks.skip import all_geometry_are_none as all_geometry_are_none
-from ecoscope.platform.tasks.skip import (
-    any_dependency_skipped as any_dependency_skipped,
-)
 from ecoscope.platform.tasks.skip import any_is_empty_df as any_is_empty_df
 from ecoscope.platform.tasks.skip import never as never
-from ecoscope.platform.tasks.transformation import apply_color_map as apply_color_map
-from esri_er_sync_tasks.tasks import apply_feature_sync as apply_feature_sync
-from esri_er_sync_tasks.tasks import fetch_arcgis_features as fetch_arcgis_features
-from esri_er_sync_tasks.tasks import (
-    get_er_feature_group_features as get_er_feature_group_features,
+from ecoscope_workflows_ext_custom.tasks.io import (
+    apply_feature_sync as apply_feature_sync,
 )
-from esri_er_sync_tasks.tasks import (
+from ecoscope_workflows_ext_custom.tasks.io import (
+    count_other_group_memberships as count_other_group_memberships,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
+    compute_fitted_view_state as compute_fitted_view_state,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
+    create_feature_sync_tile as create_feature_sync_tile,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
+    feature_sync_workflow_details as feature_sync_workflow_details,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
+    prepare_feature_sync_display as prepare_feature_sync_display,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
+    prepare_feature_sync_map as prepare_feature_sync_map,
+)
+from ecoscope_workflows_ext_custom.tasks.transformation import (
     merge_feature_sync_results as merge_feature_sync_results,
 )
-from esri_er_sync_tasks.tasks import plan_feature_sync as plan_feature_sync
-from esri_er_sync_tasks.tasks import summarize_feature_sync as summarize_feature_sync
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    plan_feature_sync as plan_feature_sync,
+)
 from wt_contracts import validate as _validate
 from wt_task import task
 
@@ -47,22 +59,6 @@ from .. import metadata as _metadata
 def main(params: dict[str, Any], validate_params_schema: bool = True):
     if validate_params_schema:
         _validate(params, _metadata.load_params_schema())
-
-    workflow_details = (
-        task(set_workflow_details)
-        .validate()
-        .set_task_instance_id("workflow_details")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(**(params.get("workflow_details") or {}))
-        .call()
-    )
 
     er_client_name = (
         task(set_er_connection)
@@ -112,22 +108,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    feature_type_name = (
-        task(set_string_var)
-        .validate()
-        .set_task_instance_id("feature_type_name")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(**(params.get("feature_type_name") or {}))
-        .call()
-    )
-
     existing = (
         task(get_er_feature_group_features)
         .validate()
@@ -169,6 +149,27 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    counted = (
+        task(count_other_group_memberships)
+        .validate()
+        .set_task_instance_id("counted")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            client=er_client_name,
+            plan=plan,
+            feature_group_name=feature_group_name,
+            **(params.get("counted") or {}),
+        )
+        .call()
+    )
+
     apply = (
         task(apply_feature_sync)
         .validate()
@@ -183,9 +184,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             client=er_client_name,
-            plan=plan,
+            plan=counted,
             feature_group_name=feature_group_name,
-            feature_type_name=feature_type_name,
             **(params.get("apply") or {}),
         )
         .call()
@@ -203,14 +203,14 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(plan=plan, applied=apply, **(params.get("results") or {}))
+        .partial(plan=counted, applied=apply, **(params.get("results") or {}))
         .call()
     )
 
-    summary = (
-        task(summarize_feature_sync)
+    details = (
+        task(feature_sync_workflow_details)
         .validate()
-        .set_task_instance_id("summary")
+        .set_task_instance_id("details")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -222,15 +222,31 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             results=results,
             feature_group_name=feature_group_name,
-            **(params.get("summary") or {}),
+            **(params.get("details") or {}),
         )
         .call()
     )
 
-    summary_widget = (
-        task(create_text_widget_single_view)
+    added_tile = (
+        task(create_feature_sync_tile)
         .validate()
-        .set_task_instance_id("summary_widget")
+        .set_task_instance_id("added_tile")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(results=results, outcome="added", **(params.get("added_tile") or {}))
+        .call()
+    )
+
+    updated_tile = (
+        task(create_feature_sync_tile)
+        .validate()
+        .set_task_instance_id("updated_tile")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -240,15 +256,15 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            title="Sync Summary", data=summary, **(params.get("summary_widget") or {})
+            results=results, outcome="updated", **(params.get("updated_tile") or {})
         )
         .call()
     )
 
-    results_colored = (
-        task(apply_color_map)
+    removed_tile = (
+        task(create_feature_sync_tile)
         .validate()
-        .set_task_instance_id("results_colored")
+        .set_task_instance_id("removed_tile")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -258,21 +274,58 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            df=results,
-            input_column_name="action_label",
-            output_column_name="action_color",
-            colormap={
-                "Created": "#004e26",
-                "Updated": "#3089ff",
-                "Unchanged": "#9e9e9e",
-                "Deleted": "#8c1700",
-                "Removed from group": "#ff803e",
-                "Kept (not deleted)": "#a100cb",
-                "Skipped — made in EarthRanger": "#e0e0e0",
-                "Skipped — from another layer": "#002960",
-            },
-            **(params.get("results_colored") or {}),
+            results=results, outcome="removed", **(params.get("removed_tile") or {})
         )
+        .call()
+    )
+
+    problems_tile = (
+        task(create_feature_sync_tile)
+        .validate()
+        .set_task_instance_id("problems_tile")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            results=results, outcome="problems", **(params.get("problems_tile") or {})
+        )
+        .call()
+    )
+
+    display = (
+        task(prepare_feature_sync_display)
+        .validate()
+        .set_task_instance_id("display")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(results=results, **(params.get("display") or {}))
+        .call()
+    )
+
+    map_frame = (
+        task(prepare_feature_sync_map)
+        .validate()
+        .set_task_instance_id("map_frame")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(results=results, **(params.get("map_frame") or {}))
         .call()
     )
 
@@ -301,28 +354,51 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .skipif(
             conditions=[
                 any_is_empty_df,
-                any_dependency_skipped,
-                all_geometry_are_none,
             ],
             unpack_depth=1,
         )
         .partial(
-            geodataframe=results_colored,
+            geodataframe=map_frame,
             data_url=None,
             layer_style={
                 "filled": True,
                 "stroked": True,
-                "get_fill_color": "action_color",
-                "get_line_color": [40, 40, 40, 200],
-                "get_line_width": 1,
+                "get_fill_color": "fill_color",
+                "get_line_color": "line_color",
+                "get_line_width": "line_width",
+                "line_width_units": "pixels",
                 "get_point_radius": 5,
-                "opacity": 0.6,
                 "pickable": True,
             },
-            legend={"label_column": "action_label", "color_column": "action_color"},
-            tooltip_columns=["name", "action_label", "status", "reason", "error"],
+            legend={
+                "title": "Action",
+                "values": [
+                    {"label": "Added", "color": "#199e70"},
+                    {"label": "Updated", "color": "#3987e5"},
+                    {"label": "Removed", "color": "#d95926"},
+                    {"label": "Problem", "color": "#fab219"},
+                    {"label": "No change / Not touched", "color": "#e6e6e6"},
+                ],
+            },
+            tooltip_columns=["Feature", "Action", "Status", "Reason", "Error"],
             **(params.get("results_layer") or {}),
         )
+        .call()
+    )
+
+    view = (
+        task(compute_fitted_view_state)
+        .validate()
+        .set_task_instance_id("view")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(geo_layers=results_layer, max_zoom=20, **(params.get("view") or {}))
         .call()
     )
 
@@ -344,8 +420,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             static=False,
             output_type="html",
             title=None,
-            view_state=None,
-            legend_style={"title": "Sync result", "placement": "bottom-right"},
+            view_state=view,
+            legend_style={"placement": "bottom-right"},
             max_zoom=20,
             **(params.get("results_map") or {}),
         )
@@ -384,11 +460,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            title="Synced Features",
-            data=results_map_html,
-            **(params.get("map_widget") or {}),
-        )
+        .partial(title="Map", data=results_map_html, **(params.get("map_widget") or {}))
         .call()
     )
 
@@ -405,15 +477,15 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            dataframe=results,
+            dataframe=display,
             columns=[
-                "name",
-                "action_label",
-                "status",
-                "reason",
-                "error",
-                "er_id",
-                "esri_globalid",
+                "Feature",
+                "Action",
+                "Status",
+                "Reason",
+                "Error",
+                "EarthRanger ID",
+                "ArcGIS GlobalID",
             ],
             table_config={
                 "enable_sorting": True,
@@ -459,7 +531,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            title="Changes",
+            title="Features",
             data=changes_table_html,
             **(params.get("table_widget") or {}),
         )
@@ -479,7 +551,14 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            widgets=[summary_widget, map_widget, table_widget],
+            widgets=[
+                added_tile,
+                updated_tile,
+                removed_tile,
+                problems_tile,
+                map_widget,
+                table_widget,
+            ],
             **(params.get("merged_widgets") or {}),
         )
         .call()
@@ -498,7 +577,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            details=workflow_details,
+            details=details,
             widgets=[merged_widgets],
             groupers=None,
             time_range=None,

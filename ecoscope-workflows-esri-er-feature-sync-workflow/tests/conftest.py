@@ -43,9 +43,10 @@ TEST_CASES_YAML = ARTIFACTS.parent / "test-cases.yaml"
 MATCHSPEC_OVERRIDE = "ecoscope-workflows-esri-er-feature-sync-workflow"
 RESULTS_ENV_VAR = "ECOSCOPE_WORKFLOWS_RESULTS"
 IO_TASKS_IMPORTABLE_REFERENCES = [
-    "esri_er_sync_tasks.tasks.fetch_arcgis_features",
-    "esri_er_sync_tasks.tasks.get_er_feature_group_features",
-    "esri_er_sync_tasks.tasks.apply_feature_sync",
+    "ecoscope.platform.tasks.io.fetch_arcgis_features",
+    "ecoscope.platform.tasks.io.get_er_feature_group_features",
+    "ecoscope_workflows_ext_custom.tasks.io.count_other_group_memberships",
+    "ecoscope_workflows_ext_custom.tasks.io.apply_feature_sync",
 ]
 
 yaml = ruamel.yaml.YAML(typ="safe")

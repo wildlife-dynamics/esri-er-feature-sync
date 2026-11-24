@@ -1,77 +1,64 @@
 {
   "properties": {
-    "workflow_details": {
-      "additionalProperties": false,
+    "EarthRanger": {
+      "type": "object",
+      "description": "The EarthRanger site to sync into.",
+      "ecoscope:task_group": true,
       "properties": {
-        "name": {
-          "title": "Workflow Name",
-          "type": "string"
-        },
-        "description": {
-          "default": "",
-          "title": "Workflow Description",
-          "type": "string"
+        "er_client_name": {
+          "additionalProperties": false,
+          "properties": {
+            "data_source": {
+              "$ref": "#/$defs/EarthRangerConnection",
+              "description": "Select one of your configured data sources.",
+              "title": ""
+            }
+          },
+          "required": [
+            "data_source"
+          ],
+          "type": "object",
+          "title": ""
         }
-      },
-      "required": [
-        "name"
-      ],
-      "type": "object",
-      "description": "Add information that will help to differentiate this workflow from another.",
-      "title": "Workflow Details"
+      }
     },
-    "er_client_name": {
-      "additionalProperties": false,
-      "properties": {
-        "data_source": {
-          "$ref": "#/$defs/EarthRangerConnection",
-          "title": "",
-          "description": "Select one of your configured data sources."
-        }
-      },
-      "required": [
-        "data_source"
-      ],
+    "ArcGIS layer": {
       "type": "object",
-      "title": "Data Source"
-    },
-    "ArcGIS Source": {
-      "type": "object",
-      "description": "The ArcGIS layer to copy. It is only ever read \u2014 nothing in ArcGIS is changed.",
+      "description": "The ArcGIS layer to copy. It is only ever read; nothing in ArcGIS is changed.",
       "ecoscope:task_group": true,
       "properties": {
         "fetch": {
           "additionalProperties": false,
           "properties": {
             "layer_url": {
+              "description": "The layer's REST URL, ending in /FeatureServer/<layer number>.",
               "title": "Feature layer URL",
-              "type": "string",
-              "description": "The layer's REST URL, ending in /FeatureServer/<layer number>."
+              "type": "string"
             },
             "username": {
               "title": "ArcGIS username",
               "type": "string"
             },
             "password": {
+              "description": "Stored with this setup on the platform. A Viewer account is enough.",
               "format": "password",
               "title": "ArcGIS password",
               "type": "string",
-              "writeOnly": true,
-              "description": "Saved with this run's settings on this computer. A Viewer account is enough."
+              "writeOnly": true
             },
             "portal_url": {
               "default": "https://www.arcgis.com",
-              "title": "Portal URL",
-              "type": "string",
               "description": "ArcGIS Online, or your ArcGIS Enterprise portal.",
-              "ecoscope:advanced": true
+              "ecoscope:advanced": true,
+              "title": "Portal URL",
+              "type": "string"
             },
             "where": {
               "default": "1=1",
-              "title": "Filter (SQL where)",
-              "type": "string",
               "description": "Leave as 1=1 to sync every feature. Any other filter switches deletes off.",
-              "ecoscope:advanced": true
+              "ecoscope:advanced": true,
+              "title": "Filter (SQL where)",
+              "type": "string"
             }
           },
           "required": [
@@ -84,9 +71,9 @@
         }
       }
     },
-    "Feature Group": {
+    "EarthRanger group": {
       "type": "object",
-      "description": "Features are matched to ArcGIS by GlobalID: new ones are created, changed ones updated, and ones removed from ArcGIS are deleted. Features drawn in EarthRanger or synced from another layer are never touched.",
+      "description": "Features are matched to ArcGIS by GlobalID: new ones are added, changed ones updated, and ones removed from ArcGIS are removed from this group (and deleted if no other group uses them). Features drawn in EarthRanger or synced from another layer are never touched.",
       "ecoscope:task_group": true,
       "properties": {
         "feature_group_name": {
@@ -104,39 +91,23 @@
           "type": "object",
           "title": ""
         },
-        "feature_type_name": {
-          "additionalProperties": false,
-          "properties": {
-            "var": {
-              "title": "Feature type",
-              "type": "string",
-              "description": "The EarthRanger feature type given to new features. Created if it doesn't exist."
-            }
-          },
-          "required": [
-            "var"
-          ],
-          "type": "object",
-          "title": ""
-        },
         "plan": {
           "additionalProperties": false,
           "properties": {
             "name_field": {
+              "default": "",
+              "description": "The ArcGIS field used as each feature's name. Leave blank to use the layer's display field.",
               "title": "Name field",
-              "type": "string",
-              "description": "The Esri field to use as each EarthRanger feature's name."
+              "type": "string"
             }
           },
-          "required": [
-            "name_field"
-          ],
+          "required": [],
           "type": "object",
           "title": ""
         }
       }
     },
-    "Sync Options": {
+    "Sync options": {
       "type": "object",
       "description": "Run once with Dry run on to see every change before anything is written.",
       "ecoscope:task_group": true,
@@ -144,20 +115,26 @@
         "apply": {
           "additionalProperties": false,
           "properties": {
+            "feature_type_name": {
+              "default": "",
+              "description": "Given to new features. Created if it doesn't exist. Leave blank to use the group's name.",
+              "title": "Feature type",
+              "type": "string"
+            },
             "dry_run": {
-              "default": false,
+              "default": true,
+              "description": "Show what would change and write nothing. Turn off once the preview looks right.",
               "title": "Dry run",
-              "type": "boolean",
-              "description": "Report what would change without writing anything to EarthRanger."
+              "type": "boolean"
             },
             "max_workers": {
               "default": 4,
+              "description": "How many EarthRanger requests to run at once.",
+              "ecoscope:advanced": true,
               "maximum": 16,
               "minimum": 1,
               "title": "Parallel requests",
-              "type": "integer",
-              "description": "How many EarthRanger requests to run at once.",
-              "ecoscope:advanced": true
+              "type": "integer"
             }
           },
           "required": [],
@@ -183,13 +160,7 @@
     }
   },
   "uiSchema": {
-    "workflow_details": {
-      "ui:order": [
-        "name",
-        "description"
-      ]
-    },
-    "ArcGIS Source": {
+    "ArcGIS layer": {
       "fetch": {
         "ui:order": [
           "layer_url",
@@ -203,27 +174,26 @@
         }
       }
     },
-    "Feature Group": {
+    "EarthRanger group": {
       "ui:order": [
         "feature_group_name",
-        "feature_type_name",
         "plan"
       ]
     },
-    "Sync Options": {
+    "Sync options": {
       "apply": {
         "ui:order": [
+          "feature_type_name",
           "dry_run",
           "max_workers"
         ]
       }
     },
     "ui:order": [
-      "workflow_details",
-      "er_client_name",
-      "ArcGIS Source",
-      "Feature Group",
-      "Sync Options"
+      "EarthRanger",
+      "ArcGIS layer",
+      "EarthRanger group",
+      "Sync options"
     ]
   },
   "additionalProperties": false
