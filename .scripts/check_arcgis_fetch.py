@@ -35,8 +35,11 @@ parser.add_argument("--name-field", default="", help="ArcGIS field used as the E
 parser.add_argument("--round-trip", action="store_true",
                     help="with --er: really write into a throwaway group, re-sync expecting no changes, then delete it")
 args = parser.parse_args()
+if args.round_trip and args.group:
+    parser.error("--round-trip always uses its own throwaway group; drop --group")
 if args.round_trip and args.er:
-    args.group = args.group or f"zz esri-er-sync round trip {time.strftime('%Y%m%d-%H%M%S')}"
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    args.group, type_name = f"zz esri-er-sync round trip {stamp}", f"zz esri-er-sync round trip type {stamp}"
 if args.er and not args.group:
     parser.error("--er needs --group")
 
@@ -76,8 +79,8 @@ if args.er:
     print("\n" + plan[["action", "reason", "name"]].head(20).to_string())
 
 if args.er and args.round_trip:
-    type_name = args.group  # throwaway type named like the group
-    assert not len(existing), f"{args.group!r} already has features; round trip needs a new group"
+    assert not any(g["name"] == args.group for g in client.get_feature_groups() or []), f"{args.group!r} already exists"
+    assert not any(t["name"] == type_name for t in client.get_feature_types() or []), f"{type_name!r} already exists"
     try:
         applied = apply_feature_sync(client=client, plan=plan, feature_group_name=args.group, feature_type_name=type_name, dry_run=False)
         print(f"\nwrite: {applied['status'].value_counts().to_dict()}")
