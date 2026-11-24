@@ -39,9 +39,9 @@ class FakeER:
 
     def _get(self, path: str, **kwargs: Any) -> Any:
         self.reads.append(path)
-        if path == "spatialfeaturegroup":
+        if path == "featuregroups":
             return [{"id": gid_, "name": g["name"], "feature_count": len(g["members"])} for gid_, g in self.groups.items()]
-        if path == "featureclass":
+        if path == "featuretypes":
             return self.feature_classes
         group_id = path.split("/")[1]
         members = self.groups[group_id]["members"]
@@ -53,13 +53,13 @@ class FakeER:
             raise RuntimeError("400 Bad Request")
         self._next += 1
         new_id = f"new-{self._next}"
-        if path == "spatialfeaturegroup/":
+        if path == "featuregroups/":
             self.groups[new_id] = {"name": payload["name"], "members": []}
         return {"id": new_id}
 
     def _patch(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         self.writes.append(("PATCH", path, payload))
-        if path.startswith("spatialfeaturegroup/"):
+        if path.startswith("featuregroup/"):
             if self.fail_group_patch:
                 raise RuntimeError("500 Server Error")
             return {"features": payload["features"]}
@@ -144,17 +144,17 @@ def test_apply_writes_verified_payloads_and_membership() -> None:
 
     assert set(out.status) == {"ok", "skipped"}
     post = next(w for w in er.writes if w[0] == "POST")
-    assert post[1] == "spatialfeature/"
+    assert post[1] == "../v2.0/features/"
     assert set(post[2]) == {"name", "feature_type", "feature_geometry", "description", "attributes"}
     assert post[2]["feature_type"] == "type-1"
     assert post[2]["feature_geometry"]["type"] == "Polygon"
     assert post[2]["attributes"]["esri_globalid"] == gid("F")
-    patch_a = next(w for w in er.writes if w[1] == "spatialfeature/er-a/")
+    patch_a = next(w for w in er.writes if w[1] == "../v2.0/feature/er-a/")
     assert patch_a[2]["attributes"]["PlantingStatus"] == "Planted"
-    assert ("DELETE", "spatialfeature/er-g/", None) in er.writes
+    assert ("DELETE", "../v2.0/feature/er-g/", None) in er.writes
     assert not any("er-j" in w[1] for w in er.writes)  # removed from the group, not deleted
-    group_patch = [w for w in er.writes if w[1] == "spatialfeaturegroup/g1/"]
-    assert group_patch == [("PATCH", "spatialfeaturegroup/g1/", {"features": ["er-a", "er-h", "new-1"]})]
+    group_patch = [w for w in er.writes if w[1] == "featuregroup/g1/"]
+    assert group_patch == [("PATCH", "featuregroup/g1/", {"features": ["er-a", "er-h", "new-1"]})]
     assert out.loc[out.action == "create", "er_id"].item() == "new-1"
 
 
@@ -165,8 +165,8 @@ def test_apply_creates_missing_type_and_group() -> None:
     apply_feature_sync(client=er, plan=plan, feature_group_name="New Group", feature_type_name="Reforestation Grid")
 
     posts = [(w[1], w[2].get("name")) for w in er.writes if w[0] == "POST"]
-    assert posts == [("featureclass/", "Reforestation Grid"), ("spatialfeaturegroup/", "New Group"), ("spatialfeature/", "Grid-A")]
-    assert er.writes[-1] == ("PATCH", "spatialfeaturegroup/new-2/", {"features": ["new-3"]})
+    assert posts == [("featuretypes/", "Reforestation Grid"), ("featuregroups/", "New Group"), ("../v2.0/features/", "Grid-A")]
+    assert er.writes[-1] == ("PATCH", "featuregroup/new-2/", {"features": ["new-3"]})
 
 
 def test_one_failed_create_does_not_stop_the_rest() -> None:

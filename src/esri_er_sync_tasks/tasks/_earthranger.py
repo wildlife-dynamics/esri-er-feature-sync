@@ -1,14 +1,15 @@
 """Read and write EarthRanger spatial features and feature groups.
 
 erclient has no feature methods, so these use its generic ``_get`` / ``_post`` / ``_patch`` /
-``_delete`` (paths relative to ``/api/v1.0/``) with the connection's own auth. Payload shapes
-were verified against a live site on 2026-10-22 (see the PRD's Data model):
+``_delete`` (paths relative to ``/api/v1.0/``) with the connection's own auth. They use the
+current endpoints; the old ``spatialfeature*`` / ``featureclass`` ones sunset on 2027-05-23.
+Payload shapes (verified against a live site):
 
-- create: ``POST spatialfeature/`` with a flat body ``{name, feature_type, feature_geometry,
+- create: ``POST /api/v2.0/features/`` with a flat body ``{name, feature_type, feature_geometry,
   description, attributes}``; a Polygon comes back as a MultiPolygon;
-- update: ``PATCH spatialfeature/<id>/``; ``attributes`` is replaced wholesale;
+- update: ``PATCH /api/v2.0/feature/<id>/``; ``attributes`` is replaced wholesale;
 - ``external_id`` / ``external_source`` are not writable, hence the ``esri_*`` attributes;
-- membership: ``PATCH spatialfeaturegroup/<id>/ {"features": [ids]}`` replaces the list.
+- membership: ``PATCH featuregroup/<id>/ {"features": [ids]}`` replaces the list.
 """
 
 import json
@@ -49,6 +50,13 @@ from esri_er_sync_tasks.tasks._columns import (
 EXISTING_COLUMNS = [ER_ID, NAME, FEATURE_TYPE, ESRI_SOURCE, ESRI_GLOBALID, ESRI_EDIT_DATE, ATTRIBUTES_JSON, OTHER_GROUP_COUNT]
 APPLY_COLUMNS = [SYNC_KEY, ESRI_GLOBALID, ACTION, STATUS, ER_ID, ERROR]
 GROUP_DESCRIPTION = "Synced from ArcGIS by the esri_er_feature_sync workflow."
+GROUPS = "featuregroups"
+GROUP = "featuregroup/{}/"
+FEATURE_TYPES = "featuretypes"
+# erclient prefixes every write with service_root (…/api/v1.0); requests resolves the "..".
+# ecoscope's _use_v2_api() swaps service_root on the shared client, unsafe under the thread pool.
+FEATURES = "../v2.0/features/"
+FEATURE = "../v2.0/feature/{}/"
 _RETRYABLE = ("ERClientServiceUnavailable", "ConnectionError", "Timeout", "ReadTimeout", "ConnectTimeout")
 
 
@@ -65,7 +73,7 @@ def _find_by_name(items: list[dict[str, Any]], name: str, kind: str) -> dict[str
 
 
 def _group_members(detail: dict[str, Any]) -> list[dict[str, Any]]:
-    """The GeoJSON features of a ``spatialfeaturegroup/<id>/`` response."""
+    """The GeoJSON features of a ``featuregroup/<id>/`` response."""
     members: list[dict[str, Any]] = []
     for collection in detail.get("features") or []:
         if isinstance(collection, dict):
@@ -106,12 +114,12 @@ def get_er_feature_group_features(
     from shapely.geometry import shape
 
     api = _api(client)
-    groups = api._get("spatialfeaturegroup") or []
+    groups = api._get(GROUPS) or []
     group = _find_by_name(groups, feature_group_name, "feature group")
     if group is None:
         return _empty_existing()
 
-    members = _group_members(api._get(f"spatialfeaturegroup/{group['id']}/"))
+    members = _group_members(api._get(GROUP.format(group['id'])))
     rows, geometries = [], []
     for member in members:
         props = member.get("properties") or {}
@@ -140,7 +148,7 @@ def get_er_feature_group_features(
         for other in groups:
             if other["id"] == group["id"] or not other.get("feature_count", 1):
                 continue
-            for member_id in _member_ids(api._get(f"spatialfeaturegroup/{other['id']}/")):
+            for member_id in _member_ids(api._get(GROUP.format(other['id']))):
                 if member_id in synced_ids:
                     counts[member_id] = counts.get(member_id, 0) + 1
         existing[OTHER_GROUP_COUNT] = existing[ER_ID].map(counts).fillna(0).astype(int)
@@ -219,9 +227,9 @@ def apply_feature_sync(
 
     feature_type_id = None
     if (out[ACTION] == CREATE).any():
-        feature_type_id = _find_or_create(api, "featureclass", feature_type_name, "feature type", {"name": feature_type_name})
+        feature_type_id = _find_or_create(api, FEATURE_TYPES, feature_type_name, "feature type", {"name": feature_type_name})
     group_id = _find_or_create(
-        api, "spatialfeaturegroup", feature_group_name, "feature group",
+        api, GROUPS, feature_group_name, "feature group",
         {"name": feature_group_name, "description": GROUP_DESCRIPTION},
     )
 
@@ -231,7 +239,7 @@ def apply_feature_sync(
         try:
             if action == CREATE:
                 created = api._post(
-                    "spatialfeature/",
+                    FEATURES,
                     {
                         "name": row[NAME],
                         "feature_type": feature_type_id,
@@ -247,10 +255,10 @@ def apply_feature_sync(
                     "feature_geometry": _geometry_json(row.geometry),
                     "attributes": json.loads(row[ATTRIBUTES_JSON]),
                 }
-                _with_retries(lambda: api._patch(f"spatialfeature/{row[ER_ID]}/", payload))
+                _with_retries(lambda: api._patch(FEATURE.format(row[ER_ID]), payload))
                 return i, OK, row[ER_ID], None
             if action == DELETE:
-                _with_retries(lambda: api._delete(f"spatialfeature/{row[ER_ID]}/"))
+                _with_retries(lambda: api._delete(FEATURE.format(row[ER_ID])))
             return i, OK, row[ER_ID], None
         except Exception as exc:
             return i, FAILED, row[ER_ID], f"{type(exc).__name__}: {exc}"[:500]
@@ -266,11 +274,11 @@ def apply_feature_sync(
     removing = out[ACTION] == REMOVE_FROM_GROUP
     removed = set(out.loc[removing, ER_ID])
     try:
-        current = _member_ids(_with_retries(lambda: api._get(f"spatialfeaturegroup/{group_id}/")))
+        current = _member_ids(_with_retries(lambda: api._get(GROUP.format(group_id))))
         members = [m for m in current if m not in deleted and m not in removed]
         members += [m for m in created if m not in members]
         if members != current:
-            _with_retries(lambda: api._patch(f"spatialfeaturegroup/{group_id}/", {"features": members}))
+            _with_retries(lambda: api._patch(GROUP.format(group_id), {"features": members}))
         out.loc[removing, STATUS] = OK
     except Exception as exc:
         error = f"group membership not updated — {type(exc).__name__}: {exc}"[:500]

@@ -123,9 +123,9 @@ class FakeER:
         self.groups, self.fail_names, self._next = groups, fail_names, 0
 
     def _get(self, path: str, **kwargs: Any) -> Any:
-        if path == "spatialfeaturegroup":
+        if path == "featuregroups":
             return [{"id": k, "name": g["name"], "feature_count": len(g["members"])} for k, g in self.groups.items()]
-        if path == "featureclass":
+        if path == "featuretypes":
             return [{"id": "synthetic-type", "name": "Reforestation Grid"}]
         members = self.groups[path.split("/")[1]]["members"]
         return {"features": [{"type": "FeatureCollection", "features": members}] if members else []}
@@ -133,7 +133,7 @@ class FakeER:
     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         self._next += 1
         new_id = str(uuid.uuid5(NAMESPACE, f"created-{self._next}"))
-        if path == "spatialfeaturegroup/":
+        if path == "featuregroups/":
             self.groups[new_id] = {"name": payload["name"], "members": []}
         return {"id": new_id}
 
