@@ -40,17 +40,25 @@ These steps are for Ecoscope Desktop.
 
 ## Configuration Guide
 
-The form has four sections. Only five things need filling in: the EarthRanger data source, the layer URL, the ArcGIS username and password, and the feature group.
+The form has five sections. Only a few things need filling in: a workflow name, the EarthRanger data source, the layer URL, the ArcGIS username and password, the feature group, the feature type and the name field.
 
 ### Basic Configuration
 
-#### 1. EarthRanger
+#### 1. Workflow Details
+Names this run so you can tell it apart from others in your workflow list. The name is also the dashboard's title.
+
+- **Workflow Name** (required): A name for this run
+  - Example: `ArcGIS to EarthRanger Feature Sync`
+- **Workflow Description** (optional): A note about what this run is for
+  - Default: empty
+
+#### 2. Data Source
 Chooses the EarthRanger server to sync into.
 
-- **Data source** (required): One of the EarthRanger data sources you have set up in Ecoscope
+- **Data Source** (required): One of the EarthRanger data sources you have set up in Ecoscope
   - Example: `er_test`
 
-#### 2. ArcGIS layer
+#### 3. ArcGIS Source
 Chooses the ArcGIS layer to copy. The layer is only ever read — nothing in ArcGIS is changed.
 
 - **Feature layer URL** (required): The layer's REST URL
@@ -58,50 +66,47 @@ Chooses the ArcGIS layer to copy. The layer is only ever read — nothing in Arc
   - Note: It must end in `/FeatureServer/` followed by the layer number
 - **ArcGIS username** (required): The ArcGIS account used to read the layer
   - Example: `synthetic-viewer`
-- **ArcGIS password** (required): That account's password
-  - Note: Stored with this setup on the platform. A Viewer account is enough
+- **ArcGIS password** (required): That account's password. A Viewer account is enough
 
-#### 3. EarthRanger group
+#### 4. Feature Group
 Chooses where the features go in EarthRanger and what they are called.
 
 - **Feature group** (required): The EarthRanger feature group to sync into
   - Example: `Synthetic Reforestation Grid`
   - Note: Created if it doesn't exist. It must match the group's name exactly, including capitalization
-- **Name field** (optional): The ArcGIS field whose value becomes each feature's name in EarthRanger
-  - Default: blank — the layer's own display field (the field ArcGIS shows as the feature's label). If the layer has none, each feature is named by its GlobalID
+- **Feature type** (required): The EarthRanger feature type given to new features
+  - Example: `Reforestation Grid`
+  - Note: Created if it doesn't exist. Features that already exist keep their type
+- **Name field** (required): The ArcGIS field whose value becomes each feature's name in EarthRanger
   - Example: `GridID`
   - Note: Must be a field of the layer, spelled exactly as in ArcGIS. Choose a field with a different value for every feature
-  - **Taking over an existing group?** If the group was synced before with a different name field, set **Name field** to that same field. Otherwise a blank Name field renames every feature to the display field, and every feature shows as **Updated** (changed: name) on the first run. A dry run shows this before anything is written
+  - **Taking over an existing group?** Use the same name field the group was synced with before, otherwise every feature shows as **Updated** (changed: name) on the first run. A dry run shows this before anything is written
 
-#### 4. Sync options
+#### 5. Sync Options
 Decides whether this run writes to EarthRanger.
 
 - **Dry run** (optional): Reports what would change without writing anything to EarthRanger
   - Default: on
   - Note: Check the dashboard of a dry run, then turn **Dry run** off and run again to write the changes
-- **Feature type** (optional): The EarthRanger feature type given to new features
-  - Default: blank — the type is named after the feature group
-  - Example: `Reforestation Grid`
-  - Note: Created if it doesn't exist. Features that already exist keep their type
 
 ### Advanced Configuration
 
 These optional settings provide additional control over your workflow. In the app they sit under the "Advanced Configurations" accordion of their card.
 
-#### Portal URL (ArcGIS layer)
+#### Portal URL (ArcGIS Source)
 Where your ArcGIS account signs in.
 
 - **Portal URL**: ArcGIS Online, or the address of your ArcGIS Enterprise portal
   - Default: `https://www.arcgis.com`
 
-#### Filter (SQL where) (ArcGIS layer)
+#### Filter (SQL where) (ArcGIS Source)
 Limits which ArcGIS features are synced.
 
 - **Filter (SQL where)**: An ArcGIS query, for example `PlantingStatus = 'Planted'`
   - Default: `1=1` (every feature)
   - Note: Any other filter switches deletes off for that run, because a feature left out by the filter has not been removed from ArcGIS
 
-#### Parallel requests (Sync options)
+#### Parallel requests (Sync Options)
 How fast the workflow writes to EarthRanger.
 
 - **Parallel requests**: How many EarthRanger requests to run at once, from 1 to 16
@@ -112,7 +117,7 @@ How fast the workflow writes to EarthRanger.
 Once you've configured all the settings:
 
 1. **Review your configuration**
-   - Double-check your data source, the **Feature layer URL** and the **Feature group** name
+   - Double-check your data source, the **Feature layer URL**, the **Feature group** and the **Name field**
    - **Dry run** is on by default. Run once like that, read the dashboard, then turn it off to write the changes
 
 2. **Save and run**
@@ -133,45 +138,45 @@ After the workflow completes successfully, open the run to view its dashboard.
 
 ### Visual Outputs (Dashboard)
 
-The dashboard's title is made automatically from the form and the results, so you can tell runs apart in the run list:
+The dashboard's title is your **Workflow Name**. The run adds a prefix in front when it applies:
 
 | Run | Title |
 |---|---|
-| Real, no problems | `ArcGIS → <feature group>` |
-| Real, with problems | `⚠ ArcGIS → <feature group>` |
-| Dry run | `[Dry run] ArcGIS → <feature group>` |
-| Dry run, with problems | `[Dry run] ⚠ ArcGIS → <feature group>` |
+| Real, no problems | `<Workflow Name>` |
+| Real, with problems | `⚠ <Workflow Name>` |
+| Dry run | `[Dry run] <Workflow Name>` |
+| Dry run, with problems | `[Dry run] ⚠ <Workflow Name>` |
 
-A run with problems still finishes with "Success" — look for the ⚠ in the title. Genuine failures (a wrong ArcGIS login, EarthRanger unreachable) fail the run.
+Your **Workflow Description** is shown unchanged. A run with problems still finishes with "Success" — look for the ⚠ in the title. Genuine failures (a wrong ArcGIS login, EarthRanger unreachable) fail the run.
 
 The dashboard has three parts:
 
 #### Number tiles
 - **Format**: Four tiles — **Added**, **Updated**, **Removed**, **Problems**
 - **Features**:
-  - On a dry run the first three read **To add**, **To update** and **To remove**
+  - The tiles carry the same names on a dry run; the counts then show what would be written
   - Removed counts features taken out of this group, whether deleted or just removed from the group (the table's **Reason** says which)
   - On a real run the first three count only writes that succeeded. A write that failed counts under **Problems**
 
-#### Map
-- **Format**: Interactive map on a satellite basemap, with a legend titled **Action**
+#### Synced Features
+- **Format**: Interactive map on a satellite basemap, zoomed to fit every feature, with a legend titled **Action**
 - **Features**:
   - Every feature the run looked at, coloured by its Action: **Added** (green), **Updated** (blue), **Removed** (orange), **Problem** (yellow with a thick dark outline), and **No change / Not touched** (faint white)
   - Hover over a feature to see its **Feature**, **Action**, **Status**, **Reason** and any **Error**
 
-#### Table
+#### Changes
 - **Format**: Interactive table, one row per feature, with sorting, filtering and download
 - **Features**:
   - Columns: **Feature**, **Action**, **Status**, **Reason**, **Error**, **EarthRanger ID**, **ArcGIS GlobalID**
   - Problems come first, then Added, Updated, Removed, then the rest, A to Z within each
-  - **Action** is `Added` / `To add`, `Updated` / `To update`, `Removed` / `To remove`, `No change`, `Not touched`, `Needs review` or `Kept`
-  - **Status** is `ok` (written), `failed`, `skipped` (nothing to write), `dry_run` (would have been written) or `not_applied` (not attempted)
+  - **Action** is `Added`, `Updated`, `Removed`, `No change`, `Not touched`, `Needs review` or `Kept`
+  - **Status** is `Saved` (written), `Failed`, `Skipped` (nothing to write), `Dry run` (would have been written) or `Not applied` (not attempted)
   - **Reason** says why, for example `new in ArcGIS`, `changed: name, attributes, shape`, `gone from ArcGIS; deleted`, `gone from ArcGIS; also in 2 other group(s)`, `drawn in EarthRanger`, `from another ArcGIS layer` or `matches ArcGIS`
 
 #### What counts as a Problem
-- A write that failed (**Status** `failed`)
+- A write that failed (**Status** `Failed`)
 - A feature that was **Kept** because ArcGIS returned no features at all — likely a fault at the source; the row reads **Needs review**
-- A planned write that has no recorded result (**Status** `not_applied`)
+- A planned write that has no recorded result (**Status** `Not applied`)
 
 Not a problem: a feature **Kept** because you set a **Filter (SQL where)**. That is your choice, and it would put ⚠ on every run of a filtered setup.
 
@@ -197,19 +202,20 @@ Here are some typical scenarios and how to configure the workflow for each:
 **Goal**: Bring a grid of planting cells from ArcGIS into EarthRanger and keep it up to date — the workflow's default setup, submitted as-is.
 
 **Configuration**:
-- **EarthRanger**: Data source: `er_test`
-- **ArcGIS layer**:
+- **Workflow Details**: Workflow Name: `ArcGIS to EarthRanger Feature Sync`
+- **Data Source**: Data Source: `er_test`
+- **ArcGIS Source**:
   - Feature layer URL: `https://services.example.com/ORG/arcgis/rest/services/Synthetic_Grid/FeatureServer/0`
   - ArcGIS username: `synthetic-viewer`
   - ArcGIS password: your password
   - Portal URL: `https://www.arcgis.com`; Filter (SQL where): `1=1`
-- **EarthRanger group**: Feature group: `Synthetic Reforestation Grid`; Name field: `GridID`
-- **Sync options**: Dry run: on for the first run, then off; Feature type: blank (named `Synthetic Reforestation Grid`); Parallel requests: `4`
+- **Feature Group**: Feature group: `Synthetic Reforestation Grid`; Feature type: `Reforestation Grid`; Name field: `GridID`
+- **Sync Options**: Dry run: on for the first run, then off; Parallel requests: `4`
 
 **Result**:
-- The first run's title reads `[Dry run] ArcGIS → Synthetic Reforestation Grid`, and the tiles show **To add** with the number of cells; nothing is written
-- After turning **Dry run** off, the title reads `ArcGIS → Synthetic Reforestation Grid`, the tiles show **Added** and the map shows the cells in green
-- A later run with changes in ArcGIS shows them under **Updated** and **Removed**; filter **Status** to `failed` in the table to see what to retry
+- The first run's title reads `[Dry run] ArcGIS to EarthRanger Feature Sync`; the tiles show how many features would be added, updated and removed, and nothing is written
+- After turning **Dry run** off, the title reads `ArcGIS to EarthRanger Feature Sync` and the map shows the cells in green
+- A later run with changes in ArcGIS shows them under **Updated** and **Removed**; filter **Status** to `Failed` in the table to see what to retry
 
 ## Troubleshooting
 
@@ -259,14 +265,14 @@ Here are some typical scenarios and how to configure the workflow for each:
 **Problem**: The **Problems** tile is above 0 and the title starts with ⚠.
 
 **Solutions**:
-- Read the **Error** column of the table; filter **Status** to `failed`
+- Read the **Error** column of the table; filter **Status** to `Failed`
 - Run the workflow again. Everything that succeeded is already done, and the features that failed are tried again
 
 #### Two features have the same name
 **Problem**: Two features in EarthRanger share a name.
 
 **Solutions**:
-- The **Name field** (or the layer's display field, if blank) has the same value on more than one ArcGIS feature. Matching uses GlobalIDs, so the sync is not affected
+- The **Name field** has the same value on more than one ArcGIS feature. Matching uses GlobalIDs, so the sync is not affected
 - Correct the value in ArcGIS, or pick a **Name field** whose values are all different; the next run renames the features
 
 ## Testing locally

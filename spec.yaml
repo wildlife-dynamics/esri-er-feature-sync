@@ -25,16 +25,14 @@ requirements:
 
 rjsf-overrides:
   properties:
-    "ArcGIS layer.properties.fetch.properties.password.description": >-
-      Stored with this setup on the platform. A Viewer account is enough.
-    "EarthRanger group.properties.feature_group_name.properties.var.title": "Feature group"
-    "EarthRanger group.properties.feature_group_name.properties.var.description": >-
+    "Feature Group.properties.feature_group_name.properties.var.title": "Feature group"
+    "Feature Group.properties.feature_group_name.properties.var.description": >-
       The EarthRanger feature group to sync into. Created if it doesn't exist.
-    "EarthRanger group.properties.plan.properties.name_field.title": "Name field"
-    "EarthRanger group.properties.plan.properties.name_field.description": >-
-      The ArcGIS field used as each feature's name. Leave blank to use the layer's display field.
+    "Feature Group.properties.feature_type_name.properties.var.title": "Feature type"
+    "Feature Group.properties.feature_type_name.properties.var.description": >-
+      The EarthRanger feature type given to new features. Created if it doesn't exist.
   uiSchema:
-    "ArcGIS layer.fetch.password.ui:widget": password
+    "ArcGIS Source.fetch.password.ui:widget": password
 
 # The sync tasks handle empty inputs themselves (an empty ArcGIS read must still plan, so that
 # nothing is deleted), so nothing is skipped unless a task says otherwise.
@@ -44,31 +42,34 @@ task-instance-defaults:
       - never
 
 workflow:
-  - title: EarthRanger
-    type: task-group
-    description: The EarthRanger site to sync into.
-    tasks:
-      - name: ""
-        id: er_client_name
-        task: set_er_connection
+  - name: Workflow Details
+    id: workflow_details
+    task: set_workflow_details
 
-  - title: ArcGIS layer
+  - name: Data Source
+    id: er_client_name
+    task: set_er_connection
+
+  - title: ArcGIS Source
     type: task-group
-    description: The ArcGIS layer to copy. It is only ever read; nothing in ArcGIS is changed.
+    description: The ArcGIS layer to copy. It is only ever read — nothing in ArcGIS is changed.
     tasks:
       - name: ""
         id: fetch
         task: fetch_arcgis_features
 
-  - title: EarthRanger group
+  - title: Feature Group
     type: task-group
     description: >-
-      Features are matched to ArcGIS by GlobalID: new ones are added, changed ones updated, and
-      ones removed from ArcGIS are removed from this group (and deleted if no other group uses
-      them). Features drawn in EarthRanger or synced from another layer are never touched.
+      Features are matched to ArcGIS by GlobalID: new ones are created, changed ones updated,
+      and ones removed from ArcGIS are deleted. Features drawn in EarthRanger or synced from
+      another layer are never touched.
     tasks:
       - name: ""
         id: feature_group_name
+        task: set_string_var
+      - name: ""
+        id: feature_type_name
         task: set_string_var
       - name: ""
         id: existing
@@ -84,7 +85,7 @@ workflow:
           existing: ${{ workflow.existing.return }}
           delete_missing: true
 
-  - title: Sync options
+  - title: Sync Options
     type: task-group
     description: Run once with Dry run on to see every change before anything is written.
     tasks:
@@ -102,6 +103,7 @@ workflow:
           client: ${{ workflow.er_client_name.return }}
           plan: ${{ workflow.counted.return }}
           feature_group_name: ${{ workflow.feature_group_name.return }}
+          feature_type_name: ${{ workflow.feature_type_name.return }}
 
   - name: ""
     id: results
@@ -114,8 +116,8 @@ workflow:
     id: details
     task: ecoscope_workflows_ext_custom.tasks.results.feature_sync_workflow_details
     partial:
+      details: ${{ workflow.workflow_details.return }}
       results: ${{ workflow.results.return }}
-      feature_group_name: ${{ workflow.feature_group_name.return }}
 
   - name: ""
     id: added_tile
@@ -205,6 +207,7 @@ workflow:
     partial:
       geo_layers: ${{ workflow.results_layer.return }}
       max_zoom: 20
+      fit: width_and_height
 
   - name: ""
     id: results_map
@@ -237,7 +240,7 @@ workflow:
     id: map_widget
     task: create_map_widget_single_view
     partial:
-      title: Map
+      title: Synced Features
       data: ${{ workflow.results_map_html.return }}
 
   - name: ""
@@ -269,7 +272,7 @@ workflow:
     id: table_widget
     task: create_table_widget_single_view
     partial:
-      title: Features
+      title: Changes
       data: ${{ workflow.changes_table_html.return }}
 
   - name: ""

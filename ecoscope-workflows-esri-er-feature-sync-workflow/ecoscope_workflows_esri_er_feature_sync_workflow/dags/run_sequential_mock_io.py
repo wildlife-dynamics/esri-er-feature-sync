@@ -10,6 +10,7 @@ import os
 import warnings  # 🧪
 from typing import Any
 
+from ecoscope.platform.tasks.config import set_workflow_details as set_workflow_details
 from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
 from ecoscope.platform.tasks.skip import never as never
 from wt_contracts import validate as _validate
@@ -84,6 +85,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     if validate_params_schema:
         _validate(params, _metadata.load_params_schema())
 
+    workflow_details = (
+        task(set_workflow_details)
+        .validate()
+        .set_task_instance_id("workflow_details")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("workflow_details") or {}))
+        .call()
+    )
+
     er_client_name = (
         task(set_er_connection)
         .validate()
@@ -129,6 +146,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(**(params.get("feature_group_name") or {}))
+        .call()
+    )
+
+    feature_type_name = (
+        task(set_string_var)
+        .validate()
+        .set_task_instance_id("feature_type_name")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("feature_type_name") or {}))
         .call()
     )
 
@@ -210,6 +243,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             client=er_client_name,
             plan=counted,
             feature_group_name=feature_group_name,
+            feature_type_name=feature_type_name,
             **(params.get("apply") or {}),
         )
         .call()
@@ -244,9 +278,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            results=results,
-            feature_group_name=feature_group_name,
-            **(params.get("details") or {}),
+            details=workflow_details, results=results, **(params.get("details") or {})
         )
         .call()
     )
@@ -422,7 +454,12 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(geo_layers=results_layer, max_zoom=20, **(params.get("view") or {}))
+        .partial(
+            geo_layers=results_layer,
+            max_zoom=20,
+            fit="width_and_height",
+            **(params.get("view") or {}),
+        )
         .call()
     )
 
@@ -484,7 +521,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(title="Map", data=results_map_html, **(params.get("map_widget") or {}))
+        .partial(
+            title="Synced Features",
+            data=results_map_html,
+            **(params.get("map_widget") or {}),
+        )
         .call()
     )
 
@@ -555,7 +596,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            title="Features",
+            title="Changes",
             data=changes_table_html,
             **(params.get("table_widget") or {}),
         )

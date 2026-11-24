@@ -119,7 +119,7 @@ def _synced_member(letter: str, i: int, status: str, planted: int, source: str =
     """An ER feature exactly as an earlier sync of this ArcGIS feature would have written it."""
     source_row = features_to_frame([_esri_feature(letter, i, status, planted)], LAYER_INFO, source, filtered=False)
     empty = get_er_feature_group_features(client=_backends(FakeER({})), feature_group_name=GROUP)
-    written = plan_feature_sync(source_row, empty).iloc[0]
+    written = plan_feature_sync(source_row, empty, name_field="GridID").iloc[0]
     return _er_member(f"er-{letter.lower()}", written["name"], json.loads(written["attributes_json"]), i)
 
 
@@ -208,7 +208,7 @@ def main() -> None:
     }
     for case, (src, groups, failing) in scenarios.items():
         existing = get_er_feature_group_features(client=_backends(FakeER(groups)), feature_group_name=GROUP)
-        plan = plan_feature_sync(src, existing)
+        plan = plan_feature_sync(src, existing, name_field="GridID")
         counted = count_other_group_memberships(client=FakeER(groups), plan=plan, feature_group_name=GROUP)  # type: ignore[arg-type]
         applied = apply_feature_sync(
             client=FakeER(groups, failing), plan=counted, feature_group_name=GROUP,  # type: ignore[arg-type]

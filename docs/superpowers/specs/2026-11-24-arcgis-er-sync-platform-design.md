@@ -262,3 +262,12 @@ Deletes stay always on (set in the workflow, not the form), with the existing sa
 - `.scripts/check_er_endpoints.py mep` and `.scripts/check_arcgis_fetch.py … --round-trip`
   still pass against mep-dev.
 - A real-data dry run on the Rubeho grid renders the new dashboard with the expected title.
+
+## Revisions after user review (2026-11-24)
+
+The user reviewed the built workflow and changed the design. The binding decisions are in `.superpowers/sdd/2026-11-24-arcgis-er-sync-platform/redesign-brief.md`; where they differ from the sections above, the brief wins. In short:
+
+- **Form is the original again:** Workflow Details, Data Source, ArcGIS Source, Feature Group, Sync Options, with the original titles and descriptions. Feature type and Name field are both required and sit in Feature Group; the password has no help text; Dry run stays on by default (the only behaviour change from the original).
+- **Dashboard title** is the user's Workflow Name, with `[Dry run] ` and `⚠ ` in front when they apply. Tiles are always Added, Updated, Removed, Problems, also on dry runs. Cards are Synced Features and Changes. Action values and Status words (Saved, Failed, Dry run, Skipped, Not applied) are the same on dry runs.
+- **Map zoom** fits width and height (`compute_fitted_view_state(fit="width_and_height")`, opt-in; the default is unchanged for other workflows).
+- Deletes stay always on, in the spec rather than the form.

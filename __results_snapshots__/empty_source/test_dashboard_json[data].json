@@ -5,7 +5,7 @@
     "layout": [],
     "metadata": {
       "description": "",
-      "title": "ArcGIS → Synthetic Reforestation Grid"
+      "title": "ArcGIS to EarthRanger Feature Sync"
     },
     "views": {
       "{}": [
@@ -41,14 +41,14 @@
           "data": "tmpfile",
           "id": 4,
           "is_filtered": false,
-          "title": "Map",
+          "title": "Synced Features",
           "widget_type": "map"
         },
         {
           "data": "tmpfile",
           "id": 5,
           "is_filtered": false,
-          "title": "Features",
+          "title": "Changes",
           "widget_type": "table"
         }
       ]
