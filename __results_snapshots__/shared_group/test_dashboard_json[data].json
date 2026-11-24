@@ -1,0 +1,58 @@
+{
+  "error": null,
+  "result": {
+    "filters": null,
+    "layout": [],
+    "metadata": {
+      "description": "",
+      "title": "ArcGIS → Synthetic Reforestation Grid"
+    },
+    "views": {
+      "{}": [
+        {
+          "data": "1",
+          "id": 0,
+          "is_filtered": false,
+          "title": "Added",
+          "widget_type": "stat"
+        },
+        {
+          "data": "1",
+          "id": 1,
+          "is_filtered": false,
+          "title": "Updated",
+          "widget_type": "stat"
+        },
+        {
+          "data": "2",
+          "id": 2,
+          "is_filtered": false,
+          "title": "Removed",
+          "widget_type": "stat"
+        },
+        {
+          "data": "0",
+          "id": 3,
+          "is_filtered": false,
+          "title": "Problems",
+          "widget_type": "stat"
+        },
+        {
+          "data": "tmpfile",
+          "id": 4,
+          "is_filtered": false,
+          "title": "Map",
+          "widget_type": "map"
+        },
+        {
+          "data": "tmpfile",
+          "id": 5,
+          "is_filtered": false,
+          "title": "Features",
+          "widget_type": "table"
+        }
+      ]
+    }
+  },
+  "trace": null
+}

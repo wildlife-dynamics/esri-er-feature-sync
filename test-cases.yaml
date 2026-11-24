@@ -1,9 +1,9 @@
-# Test cases for esri_er_feature_sync. All mock: the three io tasks return synthetic fixtures
+# Test cases for esri_er_feature_sync. All mock: the four io tasks return synthetic fixtures
 # built by dev/fixtures/build_fixtures.py (reforestation-layer field names, invented values). Under mock-io
-# the io tasks ignore their params, so each case swaps fixtures with mock_io_overrides; the
-# planning safeguards run for real in plan_feature_sync.
+# the io tasks ignore their params, so each case names its fixtures in mock_io_overrides; the
+# plan, merge and dashboard tasks run for real on them.
 #
-# Planted features: Esri A–F (Synthetic01–06); the ER group holds A–E from an earlier sync
+# Planted features: ArcGIS A–F (Synthetic01–06); the ER group holds A–E from an earlier sync
 # (D since changed in ArcGIS), G (gone from ArcGIS), H (drawn in ER) and I (another layer).
 #
 # No live case is committed: the ArcGIS password is a form param, so a live case would put it in
@@ -14,10 +14,12 @@ base:
   description: >-
     The untouched form. Plan create 1 (Synthetic06), update 1 (Synthetic04 — its write fails, to show a failure), unchanged 4, remove-from-group 1 (Synthetic07, also in another group), skipped 2 (hand-drawn, other layer).
   mock_io: true
+  mock_io_overrides:
+    ecoscope.platform.tasks.io.fetch_arcgis_features: dev/fixtures/fetch-arcgis-features.base.parquet
+    ecoscope.platform.tasks.io.get_er_feature_group_features: dev/fixtures/get-er-feature-group-features.base.parquet
+    ecoscope_workflows_ext_custom.tasks.io.count_other_group_memberships: dev/fixtures/count-other-group-memberships.base.parquet
+    ecoscope_workflows_ext_custom.tasks.io.apply_feature_sync: dev/fixtures/apply-feature-sync.base.parquet
   params:
-    workflow_details:
-      name: Esri to EarthRanger Feature Sync
-      description: ""
     er_client_name:
       data_source:
         name: er_test
@@ -29,11 +31,10 @@ base:
       where: "1=1"
     feature_group_name:
       var: Synthetic Reforestation Grid
-    feature_type_name:
-      var: Reforestation Grid
     plan:
-      name_field: GridID
+      name_field: ""
     apply:
+      feature_type_name: Reforestation Grid
       dry_run: false
       max_workers: 4
 
@@ -43,12 +44,11 @@ shared_group:
     Synthetic07 belongs to no other group, so it is deleted rather than removed from the group.
   mock_io: true
   mock_io_overrides:
-    esri_er_sync_tasks.tasks.get_er_feature_group_features: dev/fixtures/get-er-feature-group-features.shared_group.parquet
-    esri_er_sync_tasks.tasks.apply_feature_sync: dev/fixtures/apply-feature-sync.shared_group.parquet
+    ecoscope.platform.tasks.io.fetch_arcgis_features: dev/fixtures/fetch-arcgis-features.base.parquet
+    ecoscope.platform.tasks.io.get_er_feature_group_features: dev/fixtures/get-er-feature-group-features.shared_group.parquet
+    ecoscope_workflows_ext_custom.tasks.io.count_other_group_memberships: dev/fixtures/count-other-group-memberships.shared_group.parquet
+    ecoscope_workflows_ext_custom.tasks.io.apply_feature_sync: dev/fixtures/apply-feature-sync.shared_group.parquet
   params:
-    workflow_details:
-      name: Esri to EarthRanger Feature Sync
-      description: ""
     er_client_name:
       data_source:
         name: er_test
@@ -60,11 +60,10 @@ shared_group:
       where: "1=1"
     feature_group_name:
       var: Synthetic Reforestation Grid
-    feature_type_name:
-      var: Reforestation Grid
     plan:
-      name_field: GridID
+      name_field: ""
     apply:
+      feature_type_name: Reforestation Grid
       dry_run: false
       max_workers: 4
 
@@ -74,13 +73,11 @@ empty_source:
     Safeguard: an empty ArcGIS read deletes nothing — every synced ER feature is kept; the dashboard still renders.
   mock_io: true
   mock_io_overrides:
-    esri_er_sync_tasks.tasks.fetch_arcgis_features: dev/fixtures/fetch-arcgis-features.empty_source.parquet
-    esri_er_sync_tasks.tasks.get_er_feature_group_features: dev/fixtures/get-er-feature-group-features.empty_source.parquet
-    esri_er_sync_tasks.tasks.apply_feature_sync: dev/fixtures/apply-feature-sync.empty_source.parquet
+    ecoscope.platform.tasks.io.fetch_arcgis_features: dev/fixtures/fetch-arcgis-features.empty_source.parquet
+    ecoscope.platform.tasks.io.get_er_feature_group_features: dev/fixtures/get-er-feature-group-features.empty_source.parquet
+    ecoscope_workflows_ext_custom.tasks.io.count_other_group_memberships: dev/fixtures/count-other-group-memberships.empty_source.parquet
+    ecoscope_workflows_ext_custom.tasks.io.apply_feature_sync: dev/fixtures/apply-feature-sync.empty_source.parquet
   params:
-    workflow_details:
-      name: Esri to EarthRanger Feature Sync
-      description: ""
     er_client_name:
       data_source:
         name: er_test
@@ -92,11 +89,10 @@ empty_source:
       where: "1=1"
     feature_group_name:
       var: Synthetic Reforestation Grid
-    feature_type_name:
-      var: Reforestation Grid
     plan:
-      name_field: GridID
+      name_field: ""
     apply:
+      feature_type_name: Reforestation Grid
       dry_run: false
       max_workers: 4
 
@@ -106,12 +102,11 @@ new_group:
     The ER group is missing, so all 6 ArcGIS features are created.
   mock_io: true
   mock_io_overrides:
-    esri_er_sync_tasks.tasks.get_er_feature_group_features: dev/fixtures/get-er-feature-group-features.new_group.parquet
-    esri_er_sync_tasks.tasks.apply_feature_sync: dev/fixtures/apply-feature-sync.new_group.parquet
+    ecoscope.platform.tasks.io.fetch_arcgis_features: dev/fixtures/fetch-arcgis-features.base.parquet
+    ecoscope.platform.tasks.io.get_er_feature_group_features: dev/fixtures/get-er-feature-group-features.new_group.parquet
+    ecoscope_workflows_ext_custom.tasks.io.count_other_group_memberships: dev/fixtures/count-other-group-memberships.new_group.parquet
+    ecoscope_workflows_ext_custom.tasks.io.apply_feature_sync: dev/fixtures/apply-feature-sync.new_group.parquet
   params:
-    workflow_details:
-      name: Esri to EarthRanger Feature Sync
-      description: ""
     er_client_name:
       data_source:
         name: er_test
@@ -123,11 +118,10 @@ new_group:
       where: "1=1"
     feature_group_name:
       var: Synthetic Reforestation Grid
-    feature_type_name:
-      var: Reforestation Grid
     plan:
-      name_field: GridID
+      name_field: ""
     apply:
+      feature_type_name: Reforestation Grid
       dry_run: false
       max_workers: 4
 
@@ -137,11 +131,11 @@ dry_run:
     Dry run on: the same plan as base, nothing written, and the summary carries the dry-run banner.
   mock_io: true
   mock_io_overrides:
-    esri_er_sync_tasks.tasks.apply_feature_sync: dev/fixtures/apply-feature-sync.dry_run.parquet
+    ecoscope.platform.tasks.io.fetch_arcgis_features: dev/fixtures/fetch-arcgis-features.base.parquet
+    ecoscope.platform.tasks.io.get_er_feature_group_features: dev/fixtures/get-er-feature-group-features.base.parquet
+    ecoscope_workflows_ext_custom.tasks.io.count_other_group_memberships: dev/fixtures/count-other-group-memberships.base.parquet
+    ecoscope_workflows_ext_custom.tasks.io.apply_feature_sync: dev/fixtures/apply-feature-sync.dry_run.parquet
   params:
-    workflow_details:
-      name: Esri to EarthRanger Feature Sync
-      description: ""
     er_client_name:
       data_source:
         name: er_test
@@ -153,10 +147,9 @@ dry_run:
       where: "1=1"
     feature_group_name:
       var: Synthetic Reforestation Grid
-    feature_type_name:
-      var: Reforestation Grid
     plan:
-      name_field: GridID
+      name_field: ""
     apply:
+      feature_type_name: Reforestation Grid
       dry_run: true
       max_workers: 4
