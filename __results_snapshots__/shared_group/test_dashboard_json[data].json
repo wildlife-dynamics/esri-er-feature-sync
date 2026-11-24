@@ -13,7 +13,7 @@
           "data": "1",
           "id": 0,
           "is_filtered": false,
-          "title": "Added",
+          "title": "Created",
           "widget_type": "stat"
         },
         {
@@ -34,7 +34,7 @@
           "data": "0",
           "id": 3,
           "is_filtered": false,
-          "title": "Problems",
+          "title": "Issues",
           "widget_type": "stat"
         },
         {
@@ -48,7 +48,7 @@
           "data": "tmpfile",
           "id": 5,
           "is_filtered": false,
-          "title": "Changes",
+          "title": "Results",
           "widget_type": "table"
         }
       ]

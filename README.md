@@ -142,54 +142,67 @@ The dashboard's title is your **Workflow Name**. The run adds a prefix in front 
 
 | Run | Title |
 |---|---|
-| Real, no problems | `<Workflow Name>` |
-| Real, with problems | `⚠ <Workflow Name>` |
+| Real, no issues | `<Workflow Name>` |
+| Real, with issues | `⚠ <Workflow Name>` |
 | Dry run | `[Dry run] <Workflow Name>` |
-| Dry run, with problems | `[Dry run] ⚠ <Workflow Name>` |
+| Dry run, with issues | `[Dry run] ⚠ <Workflow Name>` |
 
-Your **Workflow Description** is shown unchanged. A run with problems still finishes with "Success" — look for the ⚠ in the title. Genuine failures (a wrong ArcGIS login, EarthRanger unreachable) fail the run.
+Your **Workflow Description** is shown unchanged. A run with issues still finishes with "Success" — look for the ⚠ in the title. Genuine failures (a wrong ArcGIS login, EarthRanger unreachable) fail the run.
 
 The dashboard has three parts:
 
 #### Number tiles
-- **Format**: Four tiles — **Added**, **Updated**, **Removed**, **Problems**
+- **Format**: Four tiles — **Created**, **Updated**, **Removed**, **Issues**
 - **Features**:
   - The tiles carry the same names on a dry run; the counts then show what would be written
   - Removed counts features taken out of this group, whether deleted or just removed from the group (the table's **Reason** says which)
-  - On a real run the first three count only writes that succeeded. A write that failed counts under **Problems**
+  - On a real run the first three count only writes that succeeded. A write that failed counts under **Issues**
 
 #### Synced Features
 - **Format**: Interactive map on a satellite basemap, zoomed to fit every feature, with a legend titled **Action**
 - **Features**:
-  - Every feature the run looked at, coloured by its Action: **Added** (green), **Updated** (blue), **Removed** (orange), **Problem** (yellow with a thick dark outline), and **No change / Not touched** (faint white)
+  - Legend: **Created** (green), **Updated** (blue), **Removed** (orange), **Issues** (yellow with a 2 px near-black outline) and **Unchanged / Skipped** (faint white)
   - Hover over a feature to see its **Feature**, **Action**, **Status**, **Reason** and any **Error**
 
-#### Changes
+#### Results
 - **Format**: Interactive table, one row per feature, with sorting, filtering and download
 - **Features**:
   - Columns: **Feature**, **Action**, **Status**, **Reason**, **Error**, **EarthRanger ID**, **ArcGIS GlobalID**
-  - Problems come first, then Added, Updated, Removed, then the rest, A to Z within each
-  - **Action** is `Added`, `Updated`, `Removed`, `No change`, `Not touched`, `Needs review` or `Kept`
+  - Issues come first, then Created, Updated, Removed, then the rest, A to Z within each
+  - **Action** is one of `Created`, `Updated`, `Unchanged`, `Deleted`, `Removed from group`, `Kept (not deleted)`, `Skipped — made in EarthRanger` or `Skipped — from another layer`
   - **Status** is `Saved` (written), `Failed`, `Skipped` (nothing to write), `Dry run` (would have been written) or `Not applied` (not attempted)
-  - **Reason** says why, for example `new in ArcGIS`, `changed: name, attributes, shape`, `gone from ArcGIS; deleted`, `gone from ArcGIS; also in 2 other group(s)`, `drawn in EarthRanger`, `from another ArcGIS layer` or `matches ArcGIS`
+  - **Reason** says why:
 
-#### What counts as a Problem
+| Case | Reason |
+|---|---|
+| Created | `New in ArcGIS.` |
+| Updated | `Changed in ArcGIS: name, attributes and shape.` (lists only what changed) |
+| Unchanged | `Same as in ArcGIS.` |
+| Deleted | `No longer in ArcGIS.` |
+| Removed from group | `No longer in ArcGIS. Still used by N other groups, so only removed from this one.` (or `Couldn't check the other groups, so only removed from this one.`) |
+| Kept, ArcGIS returned nothing | `Not found, but ArcGIS returned no features at all, so nothing was deleted. Check the layer and login.` |
+| Kept, filter set | `Not in the filtered layer. Nothing is deleted while a filter is set.` |
+| Kept, deleting off | `No longer in ArcGIS. Deleting is switched off.` |
+| Duplicate | `Duplicate: another EarthRanger feature already holds this ArcGIS feature.` |
+| Skipped | `Drawn in EarthRanger, not from ArcGIS.` or `Synced from a different ArcGIS layer.` |
+
+#### What counts as an Issue
 - A write that failed (**Status** `Failed`)
-- A feature that was **Kept** because ArcGIS returned no features at all — likely a fault at the source; the row reads **Needs review**
+- A feature that was **Kept (not deleted)** because ArcGIS returned no features at all — likely a fault at the source
 - A planned write that has no recorded result (**Status** `Not applied`)
 
-Not a problem: a feature **Kept** because you set a **Filter (SQL where)**. That is your choice, and it would put ⚠ on every run of a filtered setup.
+Not an issue: a feature kept because you set a **Filter (SQL where)**. That is your choice, and it would put ⚠ on every run of a filtered setup.
 
 ### How the Results Are Calculated
 
 #### Matching features
 Every feature the workflow creates in EarthRanger stores the ArcGIS layer it came from and its GlobalID in its attributes. On the next run, each ArcGIS feature is matched to the EarthRanger feature with the same layer and GlobalID. Features are never matched by name, so renaming one in ArcGIS updates the existing EarthRanger feature rather than creating a second one.
 
-#### Added, Updated and No change
-An ArcGIS feature with no match is **Added**. A matched feature is **Updated** when its name (from **Name field**), its attributes or its shape has changed in ArcGIS, and **No change** otherwise. All of the layer's fields are copied into the EarthRanger feature's attributes.
+#### Created, Updated and Unchanged
+An ArcGIS feature with no match is **Created**. A matched feature is **Updated** when its name (from **Name field**), its attributes or its shape has changed in ArcGIS, and **Unchanged** otherwise. All of the layer's fields are copied into the EarthRanger feature's attributes.
 
-#### Removed and Kept
-A feature in the group that came from this layer but is no longer in ArcGIS is **Removed**: deleted from EarthRanger, or — if it also belongs to another feature group — only taken out of this group, so the other group keeps it (`gone from ArcGIS; also in N other group(s)`). If the other groups can't be read, the feature is only taken out of this group, never deleted. Nothing is removed — those features are **Kept** — when a **Filter (SQL where)** was used, or when ArcGIS returned no features at all (the latter is a Problem).
+#### Removed and Kept (not deleted)
+A feature in the group that came from this layer but is no longer in ArcGIS is **Removed**: **Deleted** from EarthRanger, or — if it also belongs to another feature group — only taken out of this group (**Removed from group**), so the other group keeps it. If the other groups can't be read, the feature is only taken out of this group, never deleted. Nothing is removed — those features are **Kept (not deleted)** — when a **Filter (SQL where)** was used, or when ArcGIS returned no features at all (the latter is an Issue).
 
 #### Features the workflow never touches
 Features drawn by hand in EarthRanger (`drawn in EarthRanger`) and features synced from a different ArcGIS layer (`from another ArcGIS layer`) are shown as **Not touched** and left exactly as they are, even if they are in the same feature group.
@@ -213,7 +226,7 @@ Here are some typical scenarios and how to configure the workflow for each:
 - **Sync Options**: Dry run: on for the first run, then off; Parallel requests: `4`
 
 **Result**:
-- The first run's title reads `[Dry run] ArcGIS to EarthRanger Feature Sync`; the tiles show how many features would be added, updated and removed, and nothing is written
+- The first run's title reads `[Dry run] ArcGIS to EarthRanger Feature Sync`; the tiles show how many features would be created, updated and removed, and nothing is written
 - After turning **Dry run** off, the title reads `ArcGIS to EarthRanger Feature Sync` and the map shows the cells in green
 - A later run with changes in ArcGIS shows them under **Updated** and **Removed**; filter **Status** to `Failed` in the table to see what to retry
 
@@ -262,7 +275,7 @@ Here are some typical scenarios and how to configure the workflow for each:
 - If ArcGIS returned no features at all, check the layer still has data. The workflow never empties a feature group because of an empty read
 
 #### Some features failed
-**Problem**: The **Problems** tile is above 0 and the title starts with ⚠.
+**Problem**: The **Issues** tile is above 0 and the title starts with ⚠.
 
 **Solutions**:
 - Read the **Error** column of the table; filter **Status** to `Failed`

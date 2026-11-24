@@ -186,15 +186,15 @@ workflow:
       legend:
         title: Action
         values:
-          - label: Added
+          - label: Created
             color: "#199e70"
           - label: Updated
             color: "#3987e5"
           - label: Removed
             color: "#d95926"
-          - label: Problem
+          - label: Issues
             color: "#fab219"
-          - label: No change / Not touched
+          - label: Unchanged / Skipped
             color: "#e6e6e6"
       tooltip_columns: ["Feature", "Action", "Status", "Reason", "Error"]
 
@@ -272,7 +272,7 @@ workflow:
     id: table_widget
     task: create_table_widget_single_view
     partial:
-      title: Changes
+      title: Results
       data: ${{ workflow.changes_table_html.return }}
 
   - name: ""

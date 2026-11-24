@@ -271,3 +271,19 @@ The user reviewed the built workflow and changed the design. The binding decisio
 - **Dashboard title** is the user's Workflow Name, with `[Dry run] ` and `⚠ ` in front when they apply. Tiles are always Added, Updated, Removed, Problems, also on dry runs. Cards are Synced Features and Changes. Action values and Status words (Saved, Failed, Dry run, Skipped, Not applied) are the same on dry runs.
 - **Map zoom** fits width and height (`compute_fitted_view_state(fit="width_and_height")`, opt-in; the default is unchanged for other workflows).
 - Deletes stay always on, in the spec rather than the form.
+
+Later revisions (same day, user; details in the brief):
+
+- **Revision 2:** Action column uses the original 8 labels (Created, Updated, Unchanged, Deleted, Removed from group, Kept (not deleted), Skipped — made in EarthRanger, Skipped — from another layer); tiles Created · Updated · Removed · Problems; plain-language reasons ending in ".".
+- **Revision 3:** "Problems" becomes **Issues** everywhere user-facing (tile and legend). The ⚠ prefix still means Issues > 0.
+- **Revision 4:** Issues outline lightened to 2 px dark amber. Superseded by Revision 6.
+- **Revision 5:** Table card is titled **Results**; the map card stays Synced Features.
+- **Revision 6:** Issues outline is a thin 2 px near-black `[26,26,25,255]`; fill unchanged.
+
+Later revisions (same day, user; details in the brief):
+
+- **Revision 2:** Action column uses the original 8 labels (Created, Updated, Unchanged, Deleted, Removed from group, Kept (not deleted), Skipped — made in EarthRanger, Skipped — from another layer); tiles Created · Updated · Removed · Problems; plain-language reasons ending in ".".
+- **Revision 3:** "Problems" becomes **Issues** everywhere user-facing (tile and legend). The ⚠ prefix still means Issues > 0.
+- **Revision 4:** Issues outline lightened to 2 px dark amber. Superseded by Revision 6.
+- **Revision 5:** Table card is titled **Results**; the map card stays Synced Features.
+- **Revision 6:** Issues outline is a thin 2 px near-black `[26,26,25,255]`; fill unchanged.

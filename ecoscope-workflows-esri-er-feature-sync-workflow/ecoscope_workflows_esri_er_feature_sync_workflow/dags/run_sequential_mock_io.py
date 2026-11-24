@@ -429,11 +429,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             legend={
                 "title": "Action",
                 "values": [
-                    {"label": "Added", "color": "#199e70"},
+                    {"label": "Created", "color": "#199e70"},
                     {"label": "Updated", "color": "#3987e5"},
                     {"label": "Removed", "color": "#d95926"},
-                    {"label": "Problem", "color": "#fab219"},
-                    {"label": "No change / Not touched", "color": "#e6e6e6"},
+                    {"label": "Issues", "color": "#fab219"},
+                    {"label": "Unchanged / Skipped", "color": "#e6e6e6"},
                 ],
             },
             tooltip_columns=["Feature", "Action", "Status", "Reason", "Error"],
@@ -596,7 +596,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            title="Changes",
+            title="Results",
             data=changes_table_html,
             **(params.get("table_widget") or {}),
         )
