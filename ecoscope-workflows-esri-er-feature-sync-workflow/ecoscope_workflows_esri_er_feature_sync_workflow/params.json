@@ -1,0 +1,194 @@
+{
+  "properties": {
+    "workflow_details": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Workflow Name",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Workflow Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object",
+      "description": "Add information that will help to differentiate this workflow from another.",
+      "title": "Workflow Details"
+    },
+    "er_client_name": {
+      "additionalProperties": false,
+      "properties": {
+        "data_source": {
+          "$ref": "#/$defs/EarthRangerConnection",
+          "description": "Select one of your configured data sources.",
+          "title": ""
+        }
+      },
+      "required": [
+        "data_source"
+      ],
+      "type": "object",
+      "title": "Data Source"
+    },
+    "fetch": {
+      "additionalProperties": false,
+      "properties": {
+        "layer_url": {
+          "description": "The layer's REST URL, ending in /FeatureServer/<layer number>.",
+          "title": "Feature layer URL",
+          "type": "string"
+        },
+        "username": {
+          "title": "ArcGIS username",
+          "type": "string"
+        },
+        "password": {
+          "format": "password",
+          "title": "ArcGIS password",
+          "type": "string",
+          "writeOnly": true
+        },
+        "portal_url": {
+          "default": "https://www.arcgis.com",
+          "description": "ArcGIS Online, or your ArcGIS Enterprise portal.",
+          "ecoscope:advanced": true,
+          "title": "Portal URL",
+          "type": "string"
+        },
+        "where": {
+          "default": "1=1",
+          "description": "Leave as 1=1 to sync every feature. Any other filter switches deletes off.",
+          "ecoscope:advanced": true,
+          "title": "Filter (SQL where)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "layer_url",
+        "username",
+        "password"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "feature_group_name": {
+      "additionalProperties": false,
+      "properties": {
+        "var": {
+          "title": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "feature_type_name": {
+      "additionalProperties": false,
+      "properties": {
+        "var": {
+          "title": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "plan": {
+      "additionalProperties": false,
+      "properties": {
+        "name_field": {
+          "description": "The ArcGIS field to use as each EarthRanger feature's name.",
+          "title": "Name field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name_field"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "apply": {
+      "additionalProperties": false,
+      "properties": {
+        "dry_run": {
+          "default": true,
+          "description": "Report what would change without writing anything to EarthRanger.",
+          "title": "Dry run",
+          "type": "boolean"
+        },
+        "max_workers": {
+          "default": 4,
+          "description": "How many EarthRanger requests to run at once.",
+          "ecoscope:advanced": true,
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Parallel requests",
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": ""
+    }
+  },
+  "$defs": {
+    "EarthRangerConnection": {
+      "properties": {
+        "name": {
+          "title": "Data Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EarthRangerConnection",
+      "type": "object"
+    }
+  },
+  "uiSchema": {
+    "workflow_details": {
+      "ui:order": [
+        "name",
+        "description"
+      ]
+    },
+    "fetch": {
+      "ui:order": [
+        "layer_url",
+        "username",
+        "password",
+        "portal_url",
+        "where"
+      ]
+    },
+    "apply": {
+      "ui:order": [
+        "dry_run",
+        "max_workers"
+      ]
+    },
+    "ui:order": [
+      "workflow_details",
+      "er_client_name",
+      "fetch",
+      "feature_group_name",
+      "feature_type_name",
+      "plan",
+      "apply"
+    ]
+  },
+  "additionalProperties": false
+}

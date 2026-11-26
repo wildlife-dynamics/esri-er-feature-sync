@@ -1,0 +1,58 @@
+{
+  "error": null,
+  "result": {
+    "filters": null,
+    "layout": [],
+    "metadata": {
+      "description": "",
+      "title": "ArcGIS to EarthRanger Feature Sync"
+    },
+    "views": {
+      "{}": [
+        {
+          "data": "0",
+          "id": 0,
+          "is_filtered": false,
+          "title": "Created",
+          "widget_type": "stat"
+        },
+        {
+          "data": "0",
+          "id": 1,
+          "is_filtered": false,
+          "title": "Updated",
+          "widget_type": "stat"
+        },
+        {
+          "data": "0",
+          "id": 2,
+          "is_filtered": false,
+          "title": "Removed",
+          "widget_type": "stat"
+        },
+        {
+          "data": "0",
+          "id": 3,
+          "is_filtered": false,
+          "title": "Issues",
+          "widget_type": "stat"
+        },
+        {
+          "data": null,
+          "id": 4,
+          "is_filtered": false,
+          "title": "Synced Features",
+          "widget_type": "map"
+        },
+        {
+          "data": null,
+          "id": 5,
+          "is_filtered": false,
+          "title": "Results",
+          "widget_type": "table"
+        }
+      ]
+    }
+  },
+  "trace": null
+}
