@@ -31,18 +31,18 @@ The feature group and feature type are created in EarthRanger if they don't exis
 
 Open the workflow and fill in the config page from top to bottom. Everything not listed as required has a default.
 
-1. **Workflow Details:** a name for this run (required), for example `Reforestation grid sync`. It becomes the dashboard's title. The description is optional.
+1. **Workflow Details:** a name for this run (required), for example `Management zones sync`. It becomes the dashboard's title. The description is optional.
 2. **Data Source:** the site's EarthRanger connection (required).
 3. **ArcGIS Source:**
-   - **Feature layer URL** (required): the layer's URL, ending in `/FeatureServer/<layer number>`.
+   - **Feature layer URL** (required): the layer's URL, ending in `/FeatureServer/<layer number>`, for example `https://services.arcgis.com/<org>/arcgis/rest/services/Management_Zones/FeatureServer/0`.
    - **ArcGIS username** and **ArcGIS password** (required): the account that reads the layer.
    - Under **Advanced Configurations**:
      - **Portal URL**: where the account signs in. The default is ArcGIS Online, `https://www.arcgis.com`; set it to your portal's address for ArcGIS Enterprise.
-     - **Filter (SQL where)**: syncs only the features that match, for example `PlantingStatus = 'Planted'`. The default `1=1` syncs every feature. With any other filter nothing is deleted, because a feature the filter leaves out hasn't been removed from ArcGIS.
+     - **Filter (SQL where)**: syncs only the features that match, for example `Status = 'Active'`. The default `1=1` syncs every feature. With any other filter nothing is deleted, because a feature the filter leaves out hasn't been removed from ArcGIS.
 4. **Feature Group:**
    - **Feature group** (required): the EarthRanger group to sync into, spelled exactly, including capitals.
    - **Feature type** (required): the type given to new features. Features that already exist keep their type.
-   - **Name field** (required): the ArcGIS field whose value becomes each feature's name in EarthRanger, for example `GridID`. Spell it exactly as in ArcGIS, and pick a field with a different value for every feature.
+   - **Name field** (required): the ArcGIS field whose value becomes each feature's name in EarthRanger, for example `ZoneName`. Spell it exactly as in ArcGIS, and pick a field with a different value for every feature.
 5. **Sync Options:**
    - **Dry run:** on by default. Shows every change without writing anything.
    - Under **Advanced Configurations**: **Parallel requests** sets how many EarthRanger requests run at once, from 1 to 16 (default `4`).
@@ -136,15 +136,32 @@ The **Reason** column says why, in one or two sentences:
 
 ---
 
-## Example: a reforestation grid
+## Example: a conservancy's management zones
 
-A grid of planting cells in ArcGIS, kept up to date in EarthRanger.
+A conservancy maps its management zones in ArcGIS (North Ridge, Acacia Plains, River Camp, Hippo Pools, South Gate) and wants the same zones on the EarthRanger map, kept up to date.
 
-- **ArcGIS Source:** the grid layer's URL, a Viewer account, the other settings left as they are.
-- **Feature Group:** Feature group `Reforestation Grid`, Feature type `Reforestation Grid`, Name field `PageName`.
-- **Sync Options:** Dry run on.
+| Section | Setting |
+|---|---|
+| Workflow Details | Workflow Name `Management zones sync` |
+| Data Source | the conservancy's EarthRanger connection |
+| ArcGIS Source | Feature layer URL `https://services.arcgis.com/<org>/arcgis/rest/services/Management_Zones/FeatureServer/0`, a Viewer account; Portal URL and Filter left as they are |
+| Feature Group | Feature group `Management Zones`, Feature type `Management Zone`, Name field `ZoneName` |
+| Sync Options | Dry run on for the first run |
 
-The first run's title reads `[Dry run] …` and the Created tile shows how many cells would be added; nothing is written. With **Dry run** off, the cells are created and show green on the map. Running again straight away shows nothing to do. Later runs pick up what changed in ArcGIS, and also put back anything edited by hand in EarthRanger.
+1. **First run (dry run).** The title reads `[Dry run] Management zones sync` and the Created tile shows 5. Nothing is written yet.
+2. **Dry run off, run again.** The five zones are created and show green on the map. Running once more straight away shows 0 everywhere, and every zone is **Unchanged**.
+3. **A month later**, the GIS team has added a new zone, Kopje Hills, redrawn the Acacia Plains boundary, renamed `Riverside Camp` to `River Camp` and retired South Gate. A ranger has also drawn a Ranger Post by hand in the same EarthRanger group. The next run shows:
+
+| Feature | Action | Reason |
+|---|---|---|
+| Kopje Hills | Created | `In ArcGIS, but not yet in EarthRanger.` |
+| Acacia Plains | Updated | `Shape doesn't match ArcGIS.` |
+| River Camp | Updated | `Name doesn't match ArcGIS.` |
+| South Gate | Deleted | `No longer in ArcGIS.` |
+| North Ridge, Hippo Pools | Unchanged | `Already matches ArcGIS.` |
+| Ranger Post | Skipped | `Not created by this sync, so it's left untouched.` |
+
+If someone edits a zone by hand in EarthRanger, the next run shows it as **Updated** and puts the ArcGIS version back.
 
 ---
 
