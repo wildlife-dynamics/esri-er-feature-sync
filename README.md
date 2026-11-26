@@ -290,9 +290,9 @@ Here are some typical scenarios and how to configure the workflow for each:
 
 ## Testing locally
 
-Until the ecoscope and task-library changes are released, the compiled workflow installs both from local editable branches (absolute paths in `spec.yaml`), so it only builds on the machine that has them.
+The workflow installs the released `ecoscope-platform` and `ecoscope-workflows-ext-custom` packages, so it builds on any machine. After changing `spec.yaml`, recompile with `pixi run wt-compiler compile --spec spec.yaml --clobber --pkg-name-prefix ecoscope-workflows --results-env-var ECOSCOPE_WORKFLOWS_RESULTS --install`.
 
 - **In Ecoscope Desktop:** import the repo folder (the parent of `ecoscope-workflows-esri-er-feature-sync-workflow/`) with the local-folder import.
-- **Live checks** against a dev EarthRanger site (a named connection, `mep` below), using the compiled environment's Python. Do not use `pixi run` on the compiled manifest: it re-syncs and drops the editable installs.
+- **Live checks** against a dev EarthRanger site (a named connection, `mep` below), using the compiled environment's Python.
   - `ecoscope-workflows-esri-er-feature-sync-workflow/.pixi/envs/default/bin/python .scripts/check_er_endpoints.py mep` syncs synthetic features through three runs into a throwaway group and type, then deletes them.
   - `ecoscope-workflows-esri-er-feature-sync-workflow/.pixi/envs/default/bin/python .scripts/check_arcgis_fetch.py <layer URL> [--where "<filter>"] [--er mep --round-trip]` reads a real layer, and with `--round-trip` writes it into a throwaway group, re-syncs expecting no changes, and deletes it. ArcGIS credentials come from `ARCGIS_USERNAME`, `ARCGIS_PASSWORD` and optionally `ARCGIS_PORTAL_URL`, never from arguments.
