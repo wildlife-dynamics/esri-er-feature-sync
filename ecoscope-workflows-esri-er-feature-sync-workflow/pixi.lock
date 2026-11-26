@@ -315,7 +315,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rasterio-1.4.4-py312h762fea3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/re2-2025.11.05-hbf548d4_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-hd6e31c0_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/regex-2026.11.24-py312h1b36aeb_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/regex-2026.11.25-py312h1b36aeb_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rpds-py-2026.9.1-py312hc767a74_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ruamel.yaml-0.18.17-py312h5253ce2_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ruamel.yaml.clib-0.2.15-py312h1b36aeb_6.conda
@@ -631,7 +631,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/xarray-einstats-0.11.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/xyzservices-2026.9.1-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.9-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.10-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.40.0-pyh4616a5c_5.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-earthranger-io-core-0.0.28-pyh4616a5c_0.conda
@@ -906,7 +906,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/rasterio-1.4.4-py312h0c31bcc_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/re2-2025.11.05-he78ab50_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/readline-8.3-ha7194a6_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/regex-2026.11.24-py312h898233f_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/regex-2026.11.25-py312h898233f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/rpds-py-2026.9.1-py312h67c44d3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/ruamel.yaml-0.18.17-py312hd41f8a7_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/ruamel.yaml.clib-0.2.15-py312h898233f_6.conda
@@ -1222,7 +1222,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/xarray-einstats-0.11.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/xyzservices-2026.9.1-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.9-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.10-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.40.0-pyh4616a5c_5.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-earthranger-io-core-0.0.28-pyh4616a5c_0.conda
@@ -1709,8 +1709,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/pyarrow-core-23.0.1-py312h3987635_0_cpu.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/pydantic-core-2.50.5-py312h18719b2_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/pyerfa-2.0.1.5-py311h25cc6ac_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/osx-64/pyobjc-core-13.0-py312h4494323_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/osx-64/pyobjc-framework-cocoa-13.0-py312hfe9eeb0_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/pyobjc-core-13.1-py312h4494323_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/pyobjc-framework-cocoa-13.1-py312h26a99e8_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/pyogrio-0.10.0-py312h4bcfd6b_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/pyproj-3.7.2-py312h4270620_3.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/pytensor-3.3.8-py312h5a44624_0.conda
@@ -1724,7 +1724,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rasterio-1.4.4-py312hd11fb3f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/re2-2025.11.05-h1e1851c_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/readline-8.3-h000c2f7_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/osx-64/regex-2026.11.24-py312ha4286a6_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/regex-2026.11.25-py312ha4286a6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rpds-py-2026.9.1-py312h3b11fa5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/ruamel.yaml-0.18.17-py312hf7082af_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/ruamel.yaml.clib-0.2.15-py312h8be31a5_6.conda
@@ -1765,7 +1765,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-1.3.2-hbb4bfdb_3.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-ng-2.3.3-h646e873_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstd-1.5.7-hbc1a06c_7.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.9-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.10-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.40.0-pyh4616a5c_5.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-earthranger-io-core-0.0.28-pyh4616a5c_0.conda
@@ -2276,7 +2276,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/rasterio-1.4.4-py312h129b95a_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/re2-2025.11.05-hb8e9f31_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/readline-8.3-h8b90a29_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/regex-2026.11.24-py312hf01354f_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/regex-2026.11.25-py312hf01354f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/rpds-py-2026.9.1-py312ha80e978_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/ruamel.yaml-0.18.17-py312hb3ab3e3_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/ruamel.yaml.clib-0.2.15-py312h4de8a2e_6.conda
@@ -2317,7 +2317,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-1.3.2-h8088a28_3.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.9-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.10-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.40.0-pyh4616a5c_5.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-earthranger-io-core-0.0.28-pyh4616a5c_0.conda
@@ -2794,7 +2794,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/qhull-2020.2-h47c9fd8_6.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/rasterio-1.4.4-py312h11f88aa_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/re2-2025.11.05-haef9524_4.conda
-      - conda: https://conda.anaconda.org/conda-forge/win-64/regex-2026.11.24-py312hf7cb1f0_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/win-64/regex-2026.11.25-py312hf7cb1f0_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/rpds-py-2026.9.1-py312hdabe01f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/ruamel.yaml-0.18.17-py312he5662c2_2.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/ruamel.yaml.clib-0.2.15-py312he5662c2_6.conda
@@ -2842,7 +2842,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.5.7-h534d264_7.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.9-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.10-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.40.0-pyh4616a5c_5.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-earthranger-io-core-0.0.28-pyh4616a5c_0.conda
@@ -9977,9 +9977,9 @@ packages:
     - readline >=8.3,<9.0a0
   size: 348899
   timestamp: 1787033801506
-- conda: https://conda.anaconda.org/conda-forge/linux-64/regex-2026.11.24-py312h1b36aeb_0.conda
-  sha256: 265405bd12b043cd1b7407a82ae9e55742d91bd1e16b228acbd716456dfba1f0
-  md5: 92ba2061cfc42c730b7ac15739895584
+- conda: https://conda.anaconda.org/conda-forge/linux-64/regex-2026.11.25-py312h1b36aeb_0.conda
+  sha256: 4429a0fd95b340bdb62525a774b24ca1aec28018b37dd5e7adefd7b0dba0fd0e
+  md5: 76f471959f247f6aef0a6d9338507446
   depends:
   - python
   - __glibc >=2.17,<3.0.a0
@@ -9987,8 +9987,8 @@ packages:
   - python_abi 3.12.* *_cp312
   license: Apache-2.0
   run_exports: {}
-  size: 458593
-  timestamp: 1795625524922
+  size: 462273
+  timestamp: 1795675174806
 - conda: https://conda.anaconda.org/conda-forge/linux-64/rpds-py-2026.9.1-py312hc767a74_0.conda
   sha256: 92e00a1a6998f011c14fc5f9a76e8d4597dae1c1adaa7fb7f731f38ff8e1c00b
   md5: a4020e3c967776e4084184cde4b64093
@@ -15919,17 +15919,17 @@ packages:
     - readline >=8.3,<9.0a0
   size: 364344
   timestamp: 1787033761576
-- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/regex-2026.11.24-py312h898233f_0.conda
-  sha256: 5807dec213f3868828be262981a8a977da0ab6881d1536a59ff40c4f669465ad
-  md5: de5458ef6168699b970bfea9a3eb6bde
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/regex-2026.11.25-py312h898233f_0.conda
+  sha256: 98c5e137598c1818f28f1761ee0df65f637b9a3fb8e0db0110f54b60f8e43778
+  md5: 08ecfb9bc253d8e35ed494e84fce4e0b
   depends:
   - python
   - libgcc >=15
   - python_abi 3.12.* *_cp312
   license: Apache-2.0
   run_exports: {}
-  size: 457256
-  timestamp: 1795625537840
+  size: 460868
+  timestamp: 1795675170198
 - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/rpds-py-2026.9.1-py312h67c44d3_0.conda
   sha256: 984e233568902a69492b230469be627c88e00ee23cfc99b9d074f5a7c2ed0ba0
   md5: acaa02f76e51f01768567fd96df07ac6
@@ -25130,9 +25130,9 @@ packages:
   run_exports: {}
   size: 271028
   timestamp: 1794404423478
-- conda: https://conda.anaconda.org/conda-forge/osx-64/pyobjc-core-13.0-py312h4494323_1.conda
-  sha256: 11aaae4fb9d1f964e604c037c68370448ccb03c65ef3f9d448e7c5106dfcc753
-  md5: ab058462b6df36e8dcfb16a5a7a040d5
+- conda: https://conda.anaconda.org/conda-forge/osx-64/pyobjc-core-13.1-py312h4494323_0.conda
+  sha256: 2fcff09564bd143e9d1cfd4d9ac83a2575c15c3abbfdf39a4e2e91e2ca334953
+  md5: 11342c5b1c37fffd53d1410fb883ac49
   depends:
   - python
   - setuptools
@@ -25141,25 +25141,23 @@ packages:
   - libffi >=3.7.0,<3.8.0a0
   - python_abi 3.12.* *_cp312
   license: MIT
-  license_family: MIT
   run_exports: {}
-  size: 2589127
-  timestamp: 1794850191475
-- conda: https://conda.anaconda.org/conda-forge/osx-64/pyobjc-framework-cocoa-13.0-py312hfe9eeb0_1.conda
-  sha256: 944087b6c11d557c408e917a20e3005e10cd88383888cc9978bcaeb6e7d42c76
-  md5: c4df9ff2fb770eb94f3a2e31018aff14
+  size: 553237
+  timestamp: 1795636993381
+- conda: https://conda.anaconda.org/conda-forge/osx-64/pyobjc-framework-cocoa-13.1-py312h26a99e8_0.conda
+  sha256: 93e81217b7b55c32800df32346036c4a88b0f9f40cb165040ccc85c4e2e41560
+  md5: 35e9dc6857269324315e874b82d69142
   depends:
   - python
-  - pyobjc-core ==13.0
+  - pyobjc-core ==13.1
   - libffi
   - __osx >=11.0
-  - libffi >=3.7.0,<3.8.0a0
   - python_abi 3.12.* *_cp312
+  - libffi >=3.7.0,<3.8.0a0
   license: MIT
-  license_family: MIT
   run_exports: {}
-  size: 425769
-  timestamp: 1794927526281
+  size: 425975
+  timestamp: 1795672332129
 - conda: https://conda.anaconda.org/conda-forge/osx-64/pyogrio-0.10.0-py312h4bcfd6b_1.conda
   sha256: a4c3fb17ca37fdf26640dd74a62483117a88ad4cdb1105954ddca1167ce4ea90
   md5: 35fcc42314c5aa54a8674523ae5add1a
@@ -25416,17 +25414,17 @@ packages:
     - readline >=8.3,<9.0a0
   size: 319279
   timestamp: 1787034454836
-- conda: https://conda.anaconda.org/conda-forge/osx-64/regex-2026.11.24-py312ha4286a6_0.conda
-  sha256: ee3216a445df63d7e0908f0d5fc42eef399db572b8cc3197125ba3ec5e25772d
-  md5: bb8037e3d18eaa08d891171a7cdfe2f2
+- conda: https://conda.anaconda.org/conda-forge/osx-64/regex-2026.11.25-py312ha4286a6_0.conda
+  sha256: ba62e9cd973b14fec0e2f193e240b514e917b451778263d0ccd1bc5c3d3c7bcf
+  md5: 9f4f53aa43c64f9424e1b1296ca3fc96
   depends:
   - python
   - __osx >=11.0
   - python_abi 3.12.* *_cp312
   license: Apache-2.0
   run_exports: {}
-  size: 432288
-  timestamp: 1795625636445
+  size: 435791
+  timestamp: 1795675247787
 - conda: https://conda.anaconda.org/conda-forge/osx-64/rpds-py-2026.9.1-py312h3b11fa5_0.conda
   sha256: c31cc3caf547d3dfa2a1cb6339e026e26d25ae724141d964f50a8fc11c642072
   md5: 01698df9baaf35b353ebf7947807b884
@@ -30915,17 +30913,17 @@ packages:
     - readline >=8.3,<9.0a0
   size: 314395
   timestamp: 1787033878899
-- conda: https://conda.anaconda.org/conda-forge/osx-arm64/regex-2026.11.24-py312hf01354f_0.conda
-  sha256: cbb570816c7ea2ccc5e936eabfb868b11f8c2198007bfdf5b6874abebd930e98
-  md5: 33345cea94c16f70b06f4d3a32407116
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/regex-2026.11.25-py312hf01354f_0.conda
+  sha256: 17ea1eccfcf329a6b2845ef86e4799f16c710494086624cb5cd9992d7fa72f8d
+  md5: 6566ab751dd5e91cb04b5f865ad1f8cb
   depends:
   - python
   - __osx >=11.0
   - python_abi 3.12.* *_cp312
   license: Apache-2.0
   run_exports: {}
-  size: 422126
-  timestamp: 1795625587552
+  size: 425249
+  timestamp: 1795675180879
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/rpds-py-2026.9.1-py312ha80e978_0.conda
   sha256: 48b7c977384775d8bf561f346cbbd847d5c46cb8a06ab0e9e76fca9b202360e8
   md5: 0f50dc7f6b0a67e020dee673f7a7f9a7
@@ -35951,9 +35949,9 @@ packages:
     - re2
   size: 220515
   timestamp: 1794259666042
-- conda: https://conda.anaconda.org/conda-forge/win-64/regex-2026.11.24-py312hf7cb1f0_0.conda
-  sha256: 0c3d99c4ef1cc06301a7c986af92bd6cc8d92fa8a9c6f2e068e9a479fead42b7
-  md5: d5b043e9f9cce637c5a1f9c9679b927d
+- conda: https://conda.anaconda.org/conda-forge/win-64/regex-2026.11.25-py312hf7cb1f0_0.conda
+  sha256: e37d1025de82fe98f363b6ee1983f14c29227d1fb425c695accae52c369a0370
+  md5: a5c15900a16a15cbeb55309949982633
   depends:
   - python
   - vc >=14.3,<15
@@ -35962,8 +35960,8 @@ packages:
   - python_abi 3.12.* *_cp312
   license: Apache-2.0
   run_exports: {}
-  size: 416831
-  timestamp: 1795625506960
+  size: 420037
+  timestamp: 1795675155222
 - conda: https://conda.anaconda.org/conda-forge/win-64/rpds-py-2026.9.1-py312hdabe01f_0.conda
   sha256: b8a98f1b22c0a2a7b8954ec3f5b8face24dafb299d1a2561c59ccc0105bae707
   md5: 4f2c9776ccf4e1c15fc20cee6d95a72e
@@ -36861,9 +36859,9 @@ packages:
   license_family: Apache
   size: 27170521
   timestamp: 1756828811851
-- conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.9-pyh4616a5c_0.conda
-  sha256: 42e47f56575b648d627177a65c9a29c7a78afaa124c24f3e0af04a86dc810b17
-  md5: 3d2fd3ed2ab1e142271ebaaf2bd169f3
+- conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-custom-0.1.10-pyh4616a5c_0.conda
+  sha256: 5ad6dde5e7833441c02ac0ea53f1cf5344eabe04466f71e0baeb413d58ed828c
+  md5: b2896bf70a784f1fc84833443fd1f615
   depends:
   - python
   - pip
@@ -36885,8 +36883,8 @@ packages:
   - imageio-ffmpeg
   license: BSD-3-Clause
   run_exports: {}
-  size: 368454
-  timestamp: 1795670688261
+  size: 368737
+  timestamp: 1795679842208
 - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
   sha256: 9a3ac6384aafd7610a35b2a4c81413187ca9e886d364d955f0df54d1574a52d6
   depends:

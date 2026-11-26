@@ -170,21 +170,21 @@ The dashboard has three parts:
   - Columns: **Feature**, **Action**, **Status**, **Reason**, **Error**, **EarthRanger ID**, **ArcGIS GlobalID**
   - Issues come first, then Created, Updated, Removed, then the rest, A to Z within each
   - **Action** is one of `Created`, `Updated`, `Unchanged`, `Deleted`, `Removed from group`, `Kept (not deleted)`, `Skipped — made in EarthRanger` or `Skipped — from another layer`
-  - **Status** is `Saved` (written), `Failed`, `Skipped` (nothing to write), `Dry run` (would have been written) or `Not applied` (not attempted)
+  - **Status** is `Done` (written), `Failed`, `Skipped` (nothing to write), `Dry run` (would have been written) or `Not applied` (not attempted)
   - **Reason** says why:
 
 | Case | Reason |
 |---|---|
-| Created | `New in ArcGIS.` |
-| Updated | `Changed in ArcGIS: name, attributes and shape.` (lists only what changed) |
-| Unchanged | `Same as in ArcGIS.` |
+| Created | `In ArcGIS, but not yet in EarthRanger.` |
+| Updated | `Name, details and shape don't match ArcGIS.` (lists only what differs) |
+| Unchanged | `Already matches ArcGIS.` |
 | Deleted | `No longer in ArcGIS.` |
-| Removed from group | `No longer in ArcGIS. Still used by N other groups, so only removed from this one.` (or `Couldn't check the other groups, so only removed from this one.`) |
-| Kept, ArcGIS returned nothing | `Not found, but ArcGIS returned no features at all, so nothing was deleted. Check the layer and login.` |
-| Kept, filter set | `Not in the filtered layer. Nothing is deleted while a filter is set.` |
-| Kept, deleting off | `No longer in ArcGIS. Deleting is switched off.` |
-| Duplicate | `Duplicate: another EarthRanger feature already holds this ArcGIS feature.` |
-| Skipped | `Drawn in EarthRanger, not from ArcGIS.` or `Synced from a different ArcGIS layer.` |
+| Removed from group | `No longer in ArcGIS. Removed from this group only; N other groups still use it.` (or `…; other groups couldn't be checked.`) |
+| Kept, ArcGIS returned nothing | `ArcGIS sent back no features, so nothing was deleted. Check the layer link, login and filter.` |
+| Kept, filter set | `Not in the filtered features. Nothing is deleted while a filter is set.` |
+| Kept, deleting off | `No longer in ArcGIS. Not deleted, because deleting is turned off.` |
+| Duplicate | `A second copy of another feature in this group.` (when it's only removed or kept, the second sentence says why, as above) |
+| Skipped | `Not created by this sync, so it's left untouched.` or `Comes from a different ArcGIS layer, so it's left untouched.` |
 
 #### What counts as an Issue
 - A write that failed (**Status** `Failed`)
@@ -199,13 +199,13 @@ Not an issue: a feature kept because you set a **Filter (SQL where)**. That is y
 Every feature the workflow creates in EarthRanger stores the ArcGIS layer it came from and its GlobalID in its attributes. On the next run, each ArcGIS feature is matched to the EarthRanger feature with the same layer and GlobalID. Features are never matched by name, so renaming one in ArcGIS updates the existing EarthRanger feature rather than creating a second one.
 
 #### Created, Updated and Unchanged
-An ArcGIS feature with no match is **Created**. A matched feature is **Updated** when its name (from **Name field**), its attributes or its shape has changed in ArcGIS, and **Unchanged** otherwise. All of the layer's fields are copied into the EarthRanger feature's attributes.
+An ArcGIS feature with no match is **Created**. A matched feature is **Updated** when its name (from **Name field**), its details (attributes) or its shape doesn't match ArcGIS, and **Unchanged** otherwise. That includes a feature edited by hand in EarthRanger: the next run puts the ArcGIS version back. All of the layer's fields are copied into the EarthRanger feature's attributes.
 
 #### Removed and Kept (not deleted)
 A feature in the group that came from this layer but is no longer in ArcGIS is **Removed**: **Deleted** from EarthRanger, or — if it also belongs to another feature group — only taken out of this group (**Removed from group**), so the other group keeps it. If the other groups can't be read, the feature is only taken out of this group, never deleted. Nothing is removed — those features are **Kept (not deleted)** — when a **Filter (SQL where)** was used, or when ArcGIS returned no features at all (the latter is an Issue).
 
 #### Features the workflow never touches
-Features drawn by hand in EarthRanger (`drawn in EarthRanger`) and features synced from a different ArcGIS layer (`from another ArcGIS layer`) are shown as **Not touched** and left exactly as they are, even if they are in the same feature group.
+Features this sync didn't create (no ArcGIS GlobalID, e.g. drawn by hand in EarthRanger) and features synced from a different ArcGIS layer are shown as **Skipped** and left exactly as they are, even if they are in the same feature group.
 
 ## Common Use Cases & Examples
 
