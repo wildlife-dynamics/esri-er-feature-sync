@@ -1,16 +1,12 @@
 id: esri_er_feature_sync
 
 requirements:
-  # Local editable branches for testing — replace with the published ecoscope-platform / ecoscope-workflows-ext-custom versions after release.
   - name: ecoscope-platform
-    version: ">=2.39.1,<3.0.0"
+    version: ">=2.40.0,<3.0.0"
     channel: https://repo.prefix.dev/ecoscope-workflows/
-  - name: ecoscope
-    path: /Users/zak/Documents/w-dynamics/ecoscope-wt-er-features
-    editable: true
   - name: ecoscope-workflows-ext-custom
-    path: /Users/zak/Documents/w-dynamics/task-library-wt-feature-sync/src/ecoscope-workflows-ext-custom
-    editable: true
+    version: "0.1.9"
+    channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   - name: sqlalchemy
     version: "<2.1"
     channel: conda-forge

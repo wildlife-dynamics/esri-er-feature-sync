@@ -6,11 +6,14 @@
 ```yaml
 # fingerprint:
 artifacts_sha256_basic: 1cb07b86a9cc3a6ebe5c5b9df371a354c9704669b20668f069ed1176fcc3d444
-artifacts_sha256_strict: 3fb723972a0f62096e65d03b2a404a59e4c613d1723126427299f77a147dbdf2
+artifacts_sha256_strict: cdfb14ffed87499b004384f787f40dcba0d07c26ca6c24e9fa3d31bed44ba8c1
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.39.2}
+  version: {version: ==2.40.0}
+- channel: https://repo.prefix.dev/ecoscope-workflows-custom/
+  name: ecoscope-workflows-ext-custom
+  version: {version: ==0.1.9}
 - channel: conda-forge
   name: sqlalchemy
   version: {version: ==2.0.54}
